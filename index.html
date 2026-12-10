@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة حديدان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm Moroccan tale for 11-14 year olds: the little robot Bibo, an apprentice, travels Morocco to become a maâlem.
+   IDEA: an illustrated travel map like a hand-painted zellige board: 4 cities (Fès, Atlas, Sahara, Marrakech) = 4 program steps.
+   PICTURE: city scenes drawn in SVG, a winding road of 8-point zellige stars (khatam) as stations, horseshoe arches framing screens.
+   COLOUR and TYPE: lime-plaster cream, zellige green, Majorelle blue, terracotta, saffron. Reem Kufi titles, Baloo Bhaijaan 2 text.
+   LAYOUT: arch gate login, then the map with the leaderboard beside it; a level opens under its own arch. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3e8d2,#0f1f1d);--card:light-dark(#fffaf0,#172c29);--ink:light-dark(#22302d,#f3ead8);--mut:light-dark(#66706b,#a9bab4);
+--green:#13715b;--blue:#1f4fa3;--terra:#c0532d;--saff:#e5a433;--plaster:light-dark(#e3d5ba,#2c4440);--line:light-dark(#d9c7a5,#2f4a45);
+--ok:#1f8a4c;--bad:#cc3b30}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:17px/1.6 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi","Baloo Bhaijaan 2",sans-serif;font-weight:700;line-height:1.15;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;padding:6px 16px;font-weight:600}
+button:focus-visible,input:focus-visible,.stn:focus-visible{outline:3px solid var(--saff);outline-offset:2px}
+.b1{background:var(--terra);color:#fff}.b2{background:var(--plaster);color:var(--ink)}.b3{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+input{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:17px}
+.strip{height:14px;background-repeat:repeat-x;background-size:28px 14px}
+.top{background:var(--green);color:#fff;padding:10px max(4vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:28px;flex:1 1 220px}.top h1 small{display:block;font:400 14px "Baloo Bhaijaan 2";opacity:.85}
+.chip{background:rgba(255,255,255,.15);border-radius:999px;padding:4px 14px;display:flex;gap:8px;align-items:center;white-space:nowrap;min-height:40px}
+button.chip{color:#fff}
+.wrap{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 48px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:18px;border:1px solid var(--line)}
+.story{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:12px 16px;margin-bottom:18px;border:1px solid var(--line)}
+.land{background:var(--card);border-radius:26px;margin-bottom:22px;overflow:hidden;border:1px solid var(--line)}
+.scene{display:block;width:100%;height:170px}
+.lhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:12px 18px 0}
+.lhead h2{font-size:28px}.tag{border-radius:999px;padding:2px 12px;color:#fff;font-size:14px;white-space:nowrap}
+.lhead p{margin:0;color:var(--mut);flex-basis:100%;font-size:15px}
+.road{display:block;width:100%}
+.stn{cursor:pointer;outline:none}.stn.locked{cursor:default}
+.stn .lift{transition:transform .2s}.stn.open:hover .lift{transform:translateY(-4px)}
+.stn.open .glow{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lb ol{list-style:none;margin:8px 0 0;padding:0}.lb li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed var(--line)}
+.lb .rk{width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.lb li.me{background:color-mix(in srgb,var(--saff) 22%,transparent);border-radius:12px}
+.lb .n{flex:1}.lb .s{font-weight:800;white-space:nowrap}
+.note{font-size:13px;color:var(--mut)}
+.medal{display:flex;gap:12px;align-items:center}.medal h3{font-size:26px}
+.bar{height:14px;border-radius:999px;background:var(--plaster);overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--saff),var(--terra));border-radius:999px}
+.ladder{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ladder li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:12px}.ladder li.now{background:color-mix(in srgb,var(--saff) 22%,transparent);outline:2px solid var(--saff)}
+.ladder li.off{opacity:.45}.ladder small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.ladder .need2{margin-inline-start:auto;font-weight:800;white-space:nowrap}
+.tchip{font-size:12px;border-radius:999px;padding:0 8px;color:#fff;margin-inline-start:6px;white-space:nowrap}
+.bub{background:var(--card);border:2px solid var(--saff);border-radius:16px;padding:6px 12px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap}
+.party{text-align:center}.party h3{font-size:30px;margin:6px 0}
+.hide{display:none!important}
+/* level */
+.arch{position:relative;padding:26px 22px 18px;color:#fff;text-align:center;margin-bottom:18px}
+.arch svg.frame{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.arch>*:not(svg){position:relative;z-index:1}
+.arch h2{font-size:clamp(28px,4vw,42px)}.arch .en{direction:ltr;opacity:.85;font-size:14px}
+.task{border-radius:22px;padding:18px;margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--green)}
+.task.vr{border-top-color:var(--blue)}.task.game{border-top-color:var(--terra)}.task.bonus{border-top-color:var(--saff)}
+.th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.th h3{font-size:22px}
+.kind{font-size:13px;border-radius:999px;padding:2px 10px;color:#fff;background:var(--green);white-space:nowrap}
+.vr .kind{background:var(--blue)}.game .kind{background:var(--terra)}.bonus .kind{background:#a8730f}
+.need{background:color-mix(in srgb,var(--saff) 16%,var(--card));border:2px solid color-mix(in srgb,var(--saff) 55%,transparent);border-radius:14px;padding:8px 12px;margin:0 0 10px}
+.shot{background:var(--plaster);border-radius:14px;padding:8px 14px;margin:8px 0;font-size:15px}.shot ul{margin:4px 0;padding-inline-start:20px}
+.got{margin-inline-start:auto;font-size:26px;color:var(--saff)}.got.no{color:var(--line)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0 14px}
+.opts button{background:var(--plaster);text-align:start}.opts button.ok{background:var(--ok);color:#fff}.opts button.bad{background:var(--bad);color:#fff}
+.opts.done button:not(.ok):not(.bad){opacity:.5}
+.fb{min-height:28px;font-weight:600}.fb.ok,.ok>.fb{color:var(--ok)}.fb.bad{color:var(--bad)}
+ol.steps{padding-inline-start:22px;margin:6px 0}
+.blocks{display:flex;flex-direction:column;gap:4px;direction:ltr;align-items:flex-start;margin:8px 0}
+.blk{background:#4c97ff;color:#fff;border-radius:8px;padding:3px 12px;font:600 15px/1.5 system-ui,sans-serif;white-space:nowrap}
+.code{font:600 14px system-ui,sans-serif;background:var(--plaster);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.blk.ctl{background:#ffab19}.blk.in{margin-left:22px}.blk.in2{margin-left:44px}.blk.pen{background:#0fbd8c}
+.proof{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.proof label{display:flex;flex-direction:column;font-size:14px;gap:2px}.proof input{width:120px;direction:ltr;text-align:center}
+.fig{display:flex;justify-content:center;margin:8px 0}.fig svg{max-width:100%;height:auto}
+.prog{display:flex;flex-wrap:wrap;gap:4px;min-height:42px;padding:6px;border-radius:12px;background:var(--plaster);margin:8px 0;direction:ltr}
+.prog span{background:var(--blue);color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;white-space:nowrap}.prog span.now{background:var(--terra)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;direction:ltr}
+.pad button{background:var(--green);color:#fff;font-size:22px;padding:0}
+.stick{display:flex;flex-direction:column;gap:4px;align-items:center}.stick button{width:66px;padding:0;background:var(--plaster)}.stick button.sel{background:var(--terra);color:#fff}
+.chunks{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;justify-content:center}.chunks button{background:#4c97ff;color:#fff;font:600 15px system-ui,sans-serif}
+.overlay{position:fixed;inset:0;background:rgba(10,25,22,.62);display:grid;place-items:center;padding:16px;z-index:9}
+.overlay .card{max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.gate{max-width:520px;margin:10px auto 30px;text-align:center}
+.gate .door{position:relative;padding:70px 34px 30px;color:#fff}
+.gate form{display:flex;flex-direction:column;gap:10px;text-align:start}
+.gate label{font-weight:600}.gate input{width:100%;color:var(--ink)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:12px;text-align:center;display:block;cursor:pointer}
+.drop img{max-width:220px;border-radius:10px;display:block;margin:8px auto 0}
+
+/* sticky banner + one exercise per screen */
+.bar0{position:sticky;top:0;z-index:20}
+body.inlevel .wrap{padding-top:10px;padding-bottom:10px}
+body.inlevel #who{display:none}
+.stage{height:calc(100dvh - var(--hh,90px) - 20px);min-height:520px;display:flex;flex-direction:column;gap:10px}
+.lvbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 14px;flex:none}
+.lvt{flex:1}.lvt h2{font-size:22px}.lvt .en{font:400 14px "Baloo Bhaijaan 2";color:var(--mut)}
+.say1{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center;line-height:1.3}
+.dots{display:flex;gap:6px;flex:none}
+.dot{min-height:44px;min-width:44px;padding:0;background:transparent;border-radius:50%}
+.stage .task{flex:1;min-height:0;margin:0;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr);gap:4px 18px;overflow:hidden}
+.stage .task.hide{display:none}
+.stage .th{grid-column:1/-1;margin:0}
+.side{min-height:0;overflow:auto;padding-inline-end:4px}
+.play{min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.play.ptop{justify-content:flex-start;align-items:stretch}
+.play svg.big,.play .big{max-height:calc(100dvh - var(--hh,90px) - 230px);max-width:100%;width:auto;height:auto}
+.big1{font-size:20px;font-weight:700}.m0{margin:0}
+.checks{margin:6px 0;padding-inline-start:20px}.checks li{margin:3px 0}.checks li.ok{color:var(--ok);font-weight:700}
+.parts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pick{outline:3px solid var(--saff);outline-offset:2px}
+.empty{color:var(--mut);font-size:14px;padding:8px;border:2px dashed var(--line);border-radius:12px;text-align:center}
+.qq{font-weight:700;margin:6px 0}
+.stage .opts{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 10px}.stage .opts button{min-height:40px;padding:4px 12px;line-height:1.35}.stage .qq p{margin:4px 0}
+.stage .chunks{gap:6px}.stage .chunks button{min-height:38px;padding:4px 12px}
+.vrrow{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:0}.vrrow .blocks{margin:0}.tcol{flex:1 1 300px;display:flex;flex-direction:column;align-items:center;gap:8px}.tcol .shot{margin:0}
+.play .blk,.side .blk{padding:1px 10px;font-size:14px}.side .blocks,.play .blocks{gap:3px}
+body.inlevel .top h1 small{display:none}body.inlevel .top{padding-block:6px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+@media(max-width:820px){.stage{height:auto;min-height:0}.stage .task{display:block;overflow:visible}.play{overflow:visible}.lvbar{flex-wrap:wrap}.play svg.big,.play .big{max-height:none;width:100%}.side{overflow:visible}}
+
+.pop{position:relative}
+.pop .panel{position:absolute;top:100%;inset-inline-end:0;padding-top:8px;width:min(370px,94vw);display:none;z-index:40;color:var(--ink)}
+.pop .panel>.card{box-shadow:0 14px 40px rgba(0,0,0,.25);max-height:calc(100dvh - 120px);overflow:auto}
+.pop:hover .panel,.pop:focus-within .panel,.pop.open .panel{display:block}.pop.shut .panel{display:none!important}
+@media(hover:none){.pop:hover:not(.open) .panel,.pop:focus-within:not(.open) .panel{display:none}}
+.chip.st{gap:8px}.stt{display:flex;flex-direction:column;line-height:1.1;align-items:stretch}.mini{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin-top:3px;width:70px;overflow:hidden}.mini i{display:block;height:100%;background:#ffd77a}
+#mymed svg{display:block}
+.here{animation:hop 1.6s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-6px)}}
+.vexl{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--blue);border:2px solid color-mix(in srgb,var(--blue) 45%,transparent);border-radius:12px;padding:2px 10px;line-height:1.25;max-width:190px;text-align:center;flex:none}
+.vexl small{font-size:12px;color:var(--mut)}.vexl:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+
+.lives{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mut);margin-inline-start:auto}.lives span{margin-inline-start:4px}
+.lives+.got{margin-inline-start:8px}
+.tip{background:color-mix(in srgb,var(--green) 10%,var(--card));border-inline-start:5px solid var(--green);border-radius:10px;padding:6px 12px;margin:0 0 10px;font-size:15px}
+.lost{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+.lostbox{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:2px solid color-mix(in srgb,var(--bad) 45%,transparent);border-radius:14px;padding:10px 12px;color:var(--ink);font-weight:500}.lostbox .row{margin-top:8px;gap:8px;display:flex}
+.task.learn{border-top-color:var(--green)}
+.lpts{list-style:none;margin:4px 0 10px;padding:0;display:flex;flex-direction:column;gap:12px}.lpts li{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.55}.lpts svg{flex:none;margin-top:2px}
+.louh{position:relative;background:linear-gradient(180deg,#d9a866,#c18a4a);color:#3a2410;border-radius:26px 26px 40px 40px/26px 26px 60px 60px;padding:34px 30px 30px;max-width:420px;text-align:center;box-shadow:inset 0 0 0 6px rgba(90,55,20,.25),0 10px 24px rgba(0,0,0,.15)}
+.louh .hole{position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--card);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.louh small{display:block;font-weight:700;opacity:.75}.louh p{font:700 24px/1.5 "Reem Kufi","Baloo Bhaijaan 2",sans-serif;margin:6px 0 0}
+.louh .code{background:rgba(255,255,255,.5)}
+.stage .task.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}.task.wide .side{overflow:visible}.task.wide .side .need{margin-bottom:4px}
+.stage .task.wide .opts{grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 8px}.task.wide .fb{min-height:0}
+@media(max-width:820px){.stage .task.wide .opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:640px){
+ .top{padding:6px 10px;gap:6px}.top>svg{width:30px;height:32px}
+ .top h1{font-size:21px;flex:1 1 auto}.top h1 small{display:none}
+ body.inlevel .top h1{display:none}
+ .chip{min-height:38px;padding:2px 10px;font-size:15px;gap:5px}
+ .lbl,#lvchip,.stt{display:none!important}
+ .pop{position:static}
+ .pop .panel{position:fixed;top:calc(var(--hh,60px) - 4px);left:8px;right:8px;width:auto}
+ .pop .panel>.card{max-height:calc(100dvh - var(--hh,60px) - 20px)}
+ .wrap{padding:12px 10px 40px}
+ body.inlevel .wrap{padding:8px 8px 0}
+ .lvbar{padding:6px 10px;gap:8px}.lvbar>svg{width:40px;height:46px}.lvt{flex:1 1 calc(100% - 60px)}.lvt h2{font-size:19px}.lvt .en{display:block;font-size:12px}
+ .say1{display:none}.vexl{max-width:none;flex-direction:row;gap:6px;padding:2px 8px}.vexl small{display:none}
+ .dots{flex:1;justify-content:center;flex-wrap:wrap}.dot,.dot svg{min-width:38px;min-height:38px;width:38px;height:38px}
+ .stage{gap:8px}.stage .task{padding:14px 12px}
+ .nav{position:sticky;bottom:0;z-index:15;background:var(--bg);padding:8px 0 10px;margin:0 -8px;padding-inline:8px;box-shadow:0 -6px 14px rgba(0,0,0,.08)}
+ .nav button{min-height:46px}
+ .th h3{font-size:19px}.lives span{display:none}
+ .louh{padding:30px 18px 22px}.louh p{font-size:20px}
+ .lpts li{font-size:16px}
+ .vrrow{flex-direction:column}
+}
+
+/* step colours: the page takes the colour of the step you are in (map while scrolling, and inside its stations) */
+@property --tint{syntax:'<color>';inherits:true;initial-value:#13715b}
+:root{--tint:#13715b;transition:--tint .6s ease}
+.top{background:var(--tint)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 26%,transparent),color-mix(in srgb,var(--tint) 8%,transparent) 55%,color-mix(in srgb,var(--tint) 16%,transparent))}
+.land{border-top:8px solid var(--lc);background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--lc) 9%,var(--card)))}
+.land .lhead h2{color:var(--lc)}
+:root[data-mode=dark] .land .lhead h2{color:color-mix(in srgb,var(--lc) 45%,#fff)}
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]) .land .lhead h2{color:color-mix(in srgb,var(--lc) 45%,#fff)}}
+.lvbar{border-top:5px solid var(--tint)}
+.task .kind{box-shadow:0 0 0 2px color-mix(in srgb,var(--tint) 35%,transparent)}
+
+.sel{font:600 14px system-ui,sans-serif;border-radius:6px;border:0;padding:2px 4px;background:#fff;color:#22302d;min-height:28px}
+.crules{display:flex;flex-direction:column;gap:6px;margin:8px 0}.crules label{display:flex;align-items:center;gap:8px;font-weight:600}.crules .sw{width:22px;height:22px;border-radius:6px;display:inline-block;flex:none}
+.ledb{width:84px;height:84px;border-radius:50%;color:#fff;font-weight:800;border:6px solid #3b4b52;box-shadow:0 0 18px rgba(0,0,0,.25)}
+.stage .shot{font-size:14px;line-height:1.5;padding:8px 12px}.stage .shot ul{margin:2px 0}.blocks .sel{min-height:24px;padding:0 4px}.stage .drop{padding:8px}
+.stage .play{gap:5px}.stage .need{margin-bottom:6px}.stage .tip{margin-bottom:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="bibo" viewBox="0 0 60 64">
+  <path d="M21 13l2-11h14l2 11z" fill="#b3261e"/><rect x="21" y="2" width="18" height="3" rx="1.5" fill="#8e1c16"/><path d="M37 3q8 2 7 12" stroke="#1d1d1d" stroke-width="1.6" fill="none"/><circle cx="44" cy="16" r="2.2" fill="#1d1d1d"/>
+  <rect x="6" y="13" width="48" height="40" rx="14" fill="#1f6f86"/><rect x="6" y="13" width="48" height="11" rx="10" fill="#4fb3c5" opacity=".55"/>
+  <rect x="12" y="21" width="36" height="22" rx="9" fill="#eafaf6"/>
+  <circle cx="22" cy="31" r="4.6" fill="#22302d"/><circle cx="38" cy="31" r="4.6" fill="#22302d"/><circle cx="23.6" cy="29.4" r="1.4" fill="#fff"/><circle cx="39.6" cy="29.4" r="1.4" fill="#fff"/>
+  <path d="M24 37q6 5 12 0" stroke="#22302d" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <rect x="10" y="53" width="14" height="9" rx="4" fill="#22302d"/><rect x="36" y="53" width="14" height="9" rx="4" fill="#22302d"/>
+ </symbol>
+ <symbol id="bibosad" viewBox="0 0 60 64">
+  <path d="M21 13l2-11h14l2 11z" fill="#b3261e"/><rect x="21" y="2" width="18" height="3" rx="1.5" fill="#8e1c16"/><path d="M37 3q8 2 7 12" stroke="#1d1d1d" stroke-width="1.6" fill="none"/><circle cx="44" cy="16" r="2.2" fill="#1d1d1d"/>
+  <rect x="6" y="13" width="48" height="40" rx="14" fill="#1f6f86"/><rect x="12" y="21" width="36" height="22" rx="9" fill="#eafaf6"/>
+  <path d="M17 27l9 3M43 27l-9 3" stroke="#22302d" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="33" r="3.4" fill="#22302d"/><circle cx="38" cy="33" r="3.4" fill="#22302d"/>
+  <path d="M25 40q5-4 10 0" stroke="#22302d" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M45 24q3 5 0 7q-3-2 0-7z" fill="#7fd0ff"/>
+  <rect x="10" y="53" width="14" height="9" rx="4" fill="#22302d"/><rect x="36" y="53" width="14" height="9" rx="4" fill="#22302d"/>
+ </symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.5" fill="none"/></symbol>
+</defs></svg>
+
+<div class="bar0" id="bar0"><header class="top">
+ <svg width="44" height="47" viewBox="0 0 60 64" aria-hidden="true"><use href="#bibo"/></svg>
+ <h1>رحلة حديدان<small>مغامرة في الروبوت والبرمجة · نادي التكنولوجيا · جمعية الرسالة للتربية والتخييم</small></h1>
+ <button class="chip hide" id="backbtn">→ <span class="lbl">رجوع إلى </span>الخريطة</button>
+ <span class="chip hide" id="lvchip"></span>
+ <button class="chip hide" id="who"></button>
+ <div class="pop hide" id="pmy"><button class="chip st" id="mybtn" aria-expanded="false" aria-controls="rank"><span id="mymed"></span><span class="stt"><b id="mytl"></b><span class="mini"><i id="mybar"></i></span></span><b id="tot">0</b>&nbsp;★</button>
+  <div class="panel"><div class="card" id="rank"></div></div></div>
+ <div class="pop hide" id="plb"><button class="chip" id="lbbtn" aria-expanded="false" aria-controls="lbp"><svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><path d="M16 8h28v14a14 14 0 0 1-28 0z" fill="#e5a433"/><path d="M16 12H7q0 14 11 15M44 12h9q0 14-11 15" stroke="#e5a433" stroke-width="4" fill="none"/><rect x="26" y="36" width="8" height="10" fill="#e5a433"/><rect x="18" y="46" width="24" height="7" rx="2" fill="#e5a433"/></svg><span class="lbl"> الترتيب</span> <b id="myrk"></b></button>
+  <div class="panel"><div class="card lb" id="lbp"><h3>لوحة الأبطال</h3><ol id="lb"></ol>
+   <p class="note" id="lbdemo">الأسماء الأخرى أمثلة للتجربة. في الصفحة الحقيقية تظهر ألقاب أطفال النادي فقط.</p>
+   <p class="note">كل نجمة تُحسب في كأس النادي. بطل الأسبوع يُعلن في القسم، والثلاثة الأوائل في نهاية كل خطوة يربحون جائزة.</p></div></div></div>
+ <button class="chip" id="theme" aria-label="تبديل الوضع الليلي والنهاري"></button>
+</header>
+<div class="strip" id="strip"></div></div>
+
+<main class="wrap">
+ <section id="login" class="gate"></section>
+ <section id="home" class="hide">
+  <div>
+   <div class="story"><svg width="62" height="66" viewBox="0 0 60 64" aria-hidden="true" style="flex:none"><use href="#bibo"/></svg>
+    <div id="hello"></div></div>
+   <div id="board"></div>
+  </div>
+ </section>
+ <section id="level" class="hide"></section>
+</main>
+<div id="fx" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden"></div>
+<div id="toast" aria-live="polite" style="position:fixed;bottom:16px;left:16px;z-index:21;pointer-events:none"></div>
+<div class="overlay hide" id="ov"><div class="card" id="ovc"></div></div>
+
+<script>
+{
+const SESS=[[1, "Scavenger Hunt + BaseBot", "نكتشف القطع ونركّب الروبوت"], [2, "BaseBot Driver", "نقود في مدينة الصف"], [3, "Driver Configurations", "أربع طرق للقيادة"], [4, "Drive Forward and Reverse", "أول برنامج"], [5, "Turn Around", "نستدير نحو الهدف"], [6, "Square Dance", "رقصة المربع"], [7, "To the Left, To the Right", "مسار متعرّج"], [8, "Navigate the Maze: Driver Control", "نقود في المتاهة"], [9, "Navigate the Maze: Autonomous", "الروبوت يخرج وحده"], [10, "Navigate the Maze: Bumper", "نخرج باللمس"], [11, "At a Distance", "قف قبل المكعبات"], [12, "Magic Movement", "الحركة السحرية"], [13, "Color Sensing", "من لون إلى لون"], [14, "Cube Pusher", "ابقَ داخل المربع"], [15, "1..2..3.. Green Light", "الضوء الأخضر"], [16, "Cube Crasher Challenge", "تحدي هدم البرج"], [17, "Tug of War", "قوة السحب"], [18, "Pulling Objects", "نصمم وصلة للسحب"], [19, "Gear Train", "سلسلة التروس"], [20, "Adding Mass", "نضيف وزنًا"], [21, "Tug of War Competition", "مسابقة شدّ الحبل"], [22, "Get a Grip", "نختبر الإطارات"], [23, "Build a Wagon", "نبني حاملة"], [24, "Team Freeze Tag", "قيادة دقيقة"], [25, "Changing the Wheels", "نغيّر العجلات"], [26, "Bumper Switch + Touch LED", "مستشعر الصدمة والضوء"], [27, "Team Freeze Tag Competition", "لعبة التجميد"], [28, "Robot Soccer", "نركّب Simple Clawbot"], [29, "Manipulators", "أداة لالتقاط الكرة"], [30, "Robot Soccer Competition", "دوري كرة القدم"], [31, "Cube Collector", "نركّب Clawbot (الجزء 1)"], [32, "Cube Collector", "نركّب Clawbot (الجزء 2)"], [33, "Driver Control", "نكدّس بجهاز التحكم"], [34, "Autonomous Movements", "الروبوت يجمع وحده"], [35, "Multiple Programs", "ذاتي ثم يدوي"], [36, "Cube Collector Competition", "مسابقة جامع المكعبات"], [37, "Up and Over", "تصميم الماسك"], [38, "Arm Designs", "تصميم الذراع"], [39, "Motor Groups", "مجموعات المحركات"], [40, "Up and Over Competition", "مسابقة فوق الحاجز"], [41, "Treasure Hunt", "نبرمج الماسك"], [42, "Claw With Sensor", "نبحث عن الكنز الأحمر"], [43, "Castle Crasher", "بدون مستشعرات"], [44, "Castle Crasher + Distance Sensor", "نتوقف قبل البرج"], [45, "Creating Algorithms", "خوارزمية كاملة"], [46, "Castle Crasher Competition", "دوري هدم القلعة"], [47, "Find a problem", "جرد القطع + مقابلات"], [48, "Quick tests", "تجارب سريعة"], [49, "Plan", "خطة المشروع"], [50, "Prototype", "النموذج الأول"], [51, "Build and code", "بناء + برمجة"], [52, "Put it together", "نجمع كل شيء"], [53, "Feedback", "نعرض على الفريق الآخر"], [54, "Add sensors", "نضيف المستشعرات"], [55, "Test", "نختبر"], [56, "Fix list", "نصلح الأهم"], [57, "User testing", "تجربة المستخدمين"], [58, "Final fixes", "آخر التحسينات"], [59, "Rehearsal", "نتدرب على العرض"], [60, "Demo Day", "يوم العرض + كأس النادي"]];
+const LANDS=[
+ {n:'الخطوة 1',city:'فاس العتيقة',t:'ورشات المدينة',p:'في أزقة فاس، يتعلم حديدان أسرار الحركة والبرمجة عند معلّمي الحِرف.',from:1,to:16,c:'#13715b',scene:'fes'},
+ {n:'الخطوة 2',city:'جبال الأطلس',t:'قصبات الأطلس',p:'في الجبال، يتعلم حديدان القوة والتروس والعجلات ليصعد المنحدرات.',from:17,to:30,c:'#c0532d',scene:'atlas'},
+ {n:'الخطوة 3',city:'الصحراء',t:'قافلة النجوم',p:'في الصحراء، يقود حديدان القافلة وحده بالمستشعرات، كما كان الرحّالة يهتدون بالنجوم.',from:31,to:46,c:'#1f4fa3',scene:'sahara'},
+ {n:'الخطوة 4',city:'مراكش',t:'ساحة جامع الفنا',p:'في الساحة، يعرض حديدان مشروعه أمام الجميع ويصبح معلّمًا.',from:47,to:60,c:'#a8730f',scene:'marrakech'}];
+const VR='https://vr.vex.com';
+const VXA='https://content.vexrobotics.com/assets/education/stem-labs/docs/iq/Activities/IQ%20Activity%20-%20',VXL='https://education.vex.com/stemlabs/ar/iq/activities';
+/* official VEX IQ activity for each session: [Arabic title on VEX's Arabic page, file name] */
+const VXN={1:['مطاردة الكنز','Scavenger Hunt'],2:['سائق BaseBot','BaseBot Driver'],3:['تكوينات السائق','Driver Configurations'],4:['القيادة للأمام والخلف','Drive Forward and Reverse'],5:['التف حوله','Turn Around'],6:['رقصة مربعة','Square Dance'],7:['إلى اليسار، إلى اليمين','To the Left To the Right'],8:['انتقل في المتاهة مع التحكم في السائق','Navigate the Maze with Driver Control'],9:['التنقل في المتاهة - الحكم الذاتي','Navigate the Maze Autonomous'],10:['انتقل إلى المتاهة','Navigate the Maze'],11:['على مسافة','At a Distance'],12:['الحركة السحرية','Magic Movement'],13:['استشعار اللون','Color Sensing '],14:['دافع المكعب','Cube Pusher'],15:['1..2..3.. ضوء اخضر','123 Green Light'],16:['تحدي تحطم المكعب','Cube Crasher Challenge']};
+const B=(t,c)=>`<span class="blk ${c||''}">${t}</span>`;
+const PZ={
+ city:{w:5,h:5,s:[0,4,0],g:[4,0],walls:[[1,1],[1,2],[1,3],[3,1],[3,2],[3,3]]},
+ post:{w:5,h:5,s:[0,4,0],g:[4,4],walls:[[1,3],[1,2],[3,2],[3,3],[1,0]],cps:[[2,1],[4,1]],par:14},
+ zig:{w:7,h:5,s:[0,4,0],g:[6,0],walls:[[1,0],[1,1],[1,2],[3,2],[3,3],[3,4],[5,0],[5,1],[5,2]]},
+ one:{w:6,h:6,s:[0,5,0],g:[5,0],walls:[[0,2],[1,2],[2,2],[2,4],[3,4],[4,4],[4,2],[5,2],[3,0]]},
+ crash:{w:5,h:5,s:[0,4,0],g:[4,0],walls:[[1,3],[3,1],[1,1],[3,3]],cps:[[0,2],[2,2],[4,2]],par:10},
+ crash2:{w:6,h:5,s:[0,4,0],g:[5,4],walls:[[1,1],[1,2],[3,2],[3,3],[4,1],[2,4]],cps:[[0,0],[2,1],[5,0],[4,3]],tries:3},
+ one2:{w:7,h:6,s:[6,5,0],g:[0,0],walls:[[5,4],[5,3],[4,1],[5,1],[6,1],[3,3],[2,3],[1,3],[3,4],[2,1],[1,0],[0,2]],tries:3}};
+const MAZES={a:['#########','S..#....#','##.#.##.#','#..#..#.#','#.###.#.#','#.....#.E','#########'],
+ b:['#############','S...#.....#.#','###.#.###.#.#','#...#...#.#.#','#.#####.#.#.#','#.......#...#','#####.#.#####','#.....#.....E','#############']};
+
+/* ---------- levels 1-10: varied tasks ---------- */
+const L={
+1:{say:'أنا حديدان، متعلّم صغير في فاس. أول درس عند المعلّم: نعرف القطع، ثم نركّب الروبوت.',tasks:[
+ {k:'sort',t:'سوق القطع: رتّب السلال',need:'ضع كل قطعة في سلتها. <b>الهيكل</b>: قطع تبني جسم الروبوت. <b>الحركة</b>: قطع تدور وتنقل الحركة. <b>الإلكترونيات</b>: قطع تعمل بالكهرباء. اضغط على القطعة، ثم على السلة.'},
+ {k:'tap',t:'اعثر على أجزاء الروبوت',need:'اضغط في الرسم على الجزء الذي يطلبه حديدان، جزءًا بعد جزء.'},
+ {k:'vr',t:'أول رحلة في VEXcode VR',need:'شغّل البرنامج في VEXcode VR. عندما يتوقف الروبوت، اكتب هنا رقم <b>Y</b> الذي يظهر في Dashboard.',pg:'Grid Map',steps:['افتح VEXcode VR واختر الملعب Grid Map من زر Playground.','ضع الكتلة تحت [when started] واضغط Start.','افتح Dashboard واقرأ موقع الروبوت Y.'],code:[B('when started','ctl'),B('drive forward 500 mm','in')],ask:[['Y',-400]]},
+ {k:'quiz',t:'البحث عن الكنز',need:'مثل لعبة القسم: اقرأ الوصف واختر القطعة التي تناسبه.',qs:[{q:'قطعة تربط عارضتين أو لوحين.',o:['الدبوس (Pin)','العجلة','البطارية','الدماغ'],a:0},{q:'قطعة تعمل كمحور، تدور فيه العجلة.',o:['المحور (Shaft)','الوتد القصير','اللوح','الزاوية'],a:0},{q:'تفتيش المهندس: المحرك لا يدور. ماذا نفحص أولًا؟',o:['الكابل: هل دخل حتى «كليك»؟','لون العجلات','عدد العوارض','اسم الروبوت'],a:0}]}]},
+2:{say:'حديدان تاكسي المدينة! يوصل الطرود في الأزقة دون أن يلمس العمارات، ثم يركن بالخلف.',tasks:[
+ {k:'grid',t:'التاكسي: أوصل الخبز إلى الفرّان',need:'مثل التاكسي في القسم: أضف أوامر تُوصل حديدان إلى <b>الفرن</b> (الباب الأحمر المضيء) دون أن يلمس البيوت البيضاء، ثم اضغط «شغّل».',pz:'city',theme:'bread'},
+ {k:'quiz',t:'سائق ذكي',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'في زقاق ضيق ومنعطف حاد، كيف نقود بدقة؟',o:['ندفع العصا إلى الآخر','ندفع العصا قليلًا وببطء','نغلق أعيننا','نضغط كل الأزرار'],a:1},{q:'الروبوت يتقدم ببطء شديد ثم يتوقف. ما السبب المحتمل؟',o:['البطارية فارغة تقريبًا','الطاولة نظيفة','الضوء مطفأ','العجلات كثيرة'],a:0},{q:'لماذا الركن إلى الخلف أصعب من الركن إلى الأمام؟',o:['كل شيء يبدو معكوسًا: اليمين واليسار يتبدّلان في رؤوسنا','الروبوت أبطأ إلى الخلف','العجلات لا تدور إلى الخلف','ليس أصعب'],a:0}]},
+ {k:'grid',t:'توصيل الطرود: جولة الشاي',need:'مثل توصيل الطرود: مرّ على <b>كأسَي الشاي</b> الصفراوين، ثم اذهب إلى <b>الباب الأخضر</b>، بـ 14 أمرًا أو أقل.',pz:'post',theme:'tea',bonus:1}]},
+3:{say:'نفس جهاز التحكم، 4 طرق للقيادة! جرّب، قِس الوقت، واكتشف الطريقة السرية.',tasks:[
+ {k:'sticks',t:'وضع Tank: خمس حركات',need:'في وضع Tank: العصا اليسرى تحرك عجلات اليسار، واليمنى تحرك عجلات اليمين. اختر وضع كل عصا (أمام، وسط، خلف) ليقوم حديدان بالحركة المكتوبة، ثم اضغط «جرّب».',goals:[['f','تقدّم إلى الأمام'],['sl','دُر في مكانك نحو اليسار'],['b','ارجع إلى الخلف'],['cr','انعطف نحو اليمين وأنت تتقدم'],['sr','دُر في مكانك نحو اليمين']]},
+ {k:'quiz',t:'أربع طرق للقيادة',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'في وضع Tank، العصا اليسرى إلى الأمام واليمنى إلى الخلف. ماذا يفعل الروبوت؟',o:['يتقدم','يدور في مكانه نحو اليمين','يدور نحو اليسار','يتوقف'],a:1},{q:'في Split Arcade: العصا اليسرى للتقدم والرجوع. ماذا تفعل العصا اليمنى؟',o:['تُدير الروبوت يمينًا ويسارًا','تقدّمه أيضًا','لا شيء','تطفئه'],a:0},{q:'الطريقة السرية: صديقك اختار طريقة في دماغ روبوتك. كيف تكتشفها بسرعة؟',o:['أحرّك كل عصا وحدها قليلًا وألاحظ','أقود بسرعة كاملة','أطفئ الروبوت','أنتظر'],a:0}]}]},
+4:{say:'أول برنامج! قبل أن تجرب، توقّع أين سيتوقف حديدان.',tasks:[
+ {k:'ruler',t:'ضع العلم حيث سيتوقف',need:'اقرأ البرنامج، ثم اضغط على المسطرة لتضع <b>العلم الأحمر</b> حيث سيتوقف حديدان. اضغط «شغّل وتحقق». 4 برامج.',qs:[[[['forward',300],['reverse',300]],0],[[['forward',500],['reverse',200]],300],[[['forward',300],['forward',300],['reverse',600]],0],[[['forward',400],['reverse',100],['forward',200]],500]]},
+ {k:'vr',t:'ذهاب وإياب في VR',need:'شغّل البرنامج في VR، ثم اكتب رقم <b>Y</b> من Dashboard.',tip:'الروبوت يبدأ عند [Y = -900]. كل 100 مم إلى الأمام تزيد Y بـ 100، وكل 100 مم إلى الخلف تنقصها بـ 100. توقّع الرقم قبل أن تشغّل!',pg:'Grid Map',steps:['اختر الملعب Grid Map.','ابنِ البرنامج ثم اضغط Start.','اقرأ Y في Dashboard.'],code:[B('when started','ctl'),B('drive forward 1000 mm','in'),B('drive reverse 400 mm','in')],ask:[['Y',-300]]},
+ {k:'vr',t:'الركن السري في VR',need:'اكتب برنامجك بنفسك ليتوقف الروبوت عند <b>Y = 500</b>، ثم اكتب X و Y من Dashboard.',bonus:1,pg:'Grid Map',steps:['اجعل الروبوت يتوقف بالضبط عند Y = 500.','الشرط: 3 كتل [drive] فقط، وواحدة منها على الأقل [reverse].','اكتب X و Y عندما تنجح.'],code:[],ask:[['X',-900],['Y',500]]}]},
+5:{say:'في دماغ الروبوت مستشعر يعرف الاتجاه (Heading) بالدرجات: 0 أمام، 90 يمين، 180 خلف، 270 يسار. مثل البوصلة عند الرحّالة!',tasks:[
+ {k:'dial',t:'بوصلة حديدان',need:'حديدان يبدأ دائمًا وهو ينظر إلى 0. اقرأ الكتل، ثم أدر السهم (اضغط على الدائرة أو على −45 و +45) إلى الاتجاه الذي سينظر إليه في النهاية، واضغط «تحقق». 4 أسئلة.',qs:[[['turn right 90'],90],[['turn right 90','turn right 90','turn left 45'],135],[['turn left 90','turn left 90','turn left 90'],90],[['turn right 90','turn right 90','turn right 90','turn right 90','turn left 45'],315]]},
+ {k:'vr',t:'منعطف إلى الهدف',need:'شغّل البرنامج في VR، ثم اكتب <b>X و Y</b> من Dashboard.',tip:'في البداية ينظر الروبوت إلى 0، فيتقدم على المحور Y. بعد [turn right 90] ينظر إلى 90، فيتقدم نحو X.',pg:'Grid Map',steps:['ابدأ من البداية في Grid Map.','ابنِ البرنامج وشغّله.','اكتب X و Y من Dashboard.'],code:[B('when started','ctl'),B('drive forward 400 mm','in'),B('turn right 90 degrees','in'),B('drive forward 600 mm','in')],ask:[['X',-300],['Y',-500]]},
+ {k:'vr',t:'إلى الزاوية البعيدة',need:'اكتب برنامجك بنفسك ليصل الروبوت إلى <b>X = 700 و Y = 700</b>، ثم اكتب X و Y.',bonus:1,pg:'Grid Map',steps:['أوصل الروبوت إلى X = 700 و Y = 700.','الملعب عرضه 2000 مم، والروبوت يبدأ عند X = -900 و Y = -900.','اكتب X و Y عندما تصل.'],code:[],ask:[['X',700],['Y',700]]}]},
+6:{say:'معلّم الزليج يرسم النجوم بتكرار نفس الحركة. الكتلة [repeat] تفعل مثله!',tasks:[
+ {k:'quiz',t:'ما الذي يتكرر؟',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'لرسم مربع: كم مرة نكرر [drive forward] ثم [turn right 90]؟',o:['2','3','4','8'],a:2},{q:'برنامج المربع بدون [repeat] فيه 8 كتل. وبـ [repeat]؟',o:['كتلة [repeat] وبداخلها كتلتان','8 كتل أيضًا','كتلة واحدة','16 كتلة'],a:0},{q:'بعد رسم المربع كاملًا، أين ينظر الروبوت؟',o:['إلى نفس الاتجاه الذي بدأ به','إلى اليمين','إلى الخلف','إلى اليسار'],a:0}]},
+ {k:'vr',t:'مربع بالقلم في VR',need:'ارسم المربع في VR، ثم اكتب <b>X و Y</b> من Dashboard بعد آخر كتلة.',pg:'Art Canvas',steps:['اختر الملعب Art Canvas.','ارسم مربعًا ضلعه 600 مم بكتلة [repeat].','بعد المربع أضف [drive forward 900 mm] ثم اقرأ X و Y.'],code:[B('when started','ctl'),B('move pen down','pen in'),B('repeat 4','ctl in'),B('drive forward 600 mm','in2'),B('turn right 90 degrees','in2'),B('drive forward 900 mm','in')],ask:[['X',0],['Y',900]]},
+ {k:'poly',t:'ورشة الزليج',need:'غيّر الرقمين في الكتل البيضاء (عدد التكرار وزاوية الاستدارة) لترسم الشكل المطلوب، ثم اضغط «ارسم». 3 أشكال.',bonus:1,tip:'في كل شكل مغلق يدور الروبوت دورة كاملة (360) أو أكثر. اقسم 360 على عدد الأضلاع.',goals:[['مثلث',3,120],['سداسي',6,60],['نجمة الزليج بثمانية رؤوس',8,135]]}]},
+7:{say:'الطريق إلى باب المدينة متعرج. اكتب الخطوات قبل أن تبرمج!',tasks:[
+ {k:'grid',t:'الطريق المتعرج',need:'أضف أوامر تُوصل حديدان إلى <b>الباب الأخضر</b> في الأعلى دون أن يدخل البيوت، ثم اضغط «شغّل».',pz:'zig',theme:'gate'},
+ {k:'vr',t:'متعرج في VR',need:'اكتب برنامجك بنفسك ليصل الروبوت إلى <b>X = 100 و Y = 300</b> بمنعطفين على الأقل، ثم اكتب X و Y.',tip:'احسب أولًا: كم يجب أن يتغير Y من [-900] إلى [300]؟ وكم يجب أن يتغير X من [-900] إلى [100]؟ قسّم الطريق إلى أجزاء.',pg:'Grid Map',steps:['أوصل الروبوت إلى X = 100 و Y = 300.','الشرط: منعطفان على الأقل (يمين ويسار).','اكتب خطواتك على ورقة أولًا، ثم برمج.'],code:[],ask:[['X',100],['Y',300]]},
+ {k:'quiz',t:'خطّط قبل أن تبرمج',need:'احسب في رأسك أو على ورقة، ثم اختر الجواب. هذه الحسابات تساعدك في تمرين VR.',qs:[{q:'الروبوت عند [Y = -900] ويجب أن يصل إلى [Y = 300] وهو يتقدم مستقيمًا. كم يتقدم؟',o:['300 مم','900 مم','1200 مم','600 مم'],a:2},{q:'الروبوت ينظر إلى الأمام (0). ينفّذ [turn right 90] ثم [turn left 90]. أين ينظر؟',o:['0 (الأمام)','90','180','270'],a:0},{q:'برنامجك أوقف الروبوت 100 مم بعد الهدف. ما الحل الأذكى؟',o:['ننقص 100 من آخر [drive forward]','نغيّر كل الأرقام','نبدأ من جديد بدون خطة','نضيف [turn]'],a:0}]}]},
+8:{say:'سباق المتاهة! لحديدان 3 أرواح ❤️❤️❤️، وكل لمسة للجدار تأخذ روحًا. ثم مكعب يجب إخراجه، وسائق لا يرى.',tasks:[
+ {k:'drive',t:'اخرج من الزقاق',need:'اضغط «ابدأ»، ثم قُد حديدان بالأسهم إلى <b>النجمة الخضراء</b>. لك 3 أرواح: كل لمسة للجدار = روح أقل. اخرج بروح واحدة على الأقل لتربح النجمة.',mz:'a',goal:'clean'},
+ {k:'quiz',t:'المكعب والسائق الذي لا يرى',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'ندفع المكعب ثم نستدير يسارًا. لماذا يهرب المكعب؟',o:['لا شيء يمسكه من الجانبين','الروبوت بطيء','المكعب ثقيل','الجدار يجذبه'],a:0},{q:'الدافعة على شكل U: كيف يكون الفراغ بين العارضتين؟',o:['أوسع من المكعب بقليل','أضيق من المكعب','بعرض الروبوت كله','لا فراغ'],a:0},{q:'السائق ظهره إلى المتاهة. أي أمر يقوله المرشد؟',o:['«تقدّم مربعين»','«تقدّم قليلًا»','«أكثر، أكثر!»','«هناك!»'],a:0}]},
+ {k:'drive',t:'المتاهة الكبيرة: رقم قياسي',need:'اخرج من المتاهة الكبيرة في <b>أقل من 12 ثانية</b>. كل لمسة للجدار تضيف 3 ثوانٍ.',mz:'b',goal:'fast',bonus:1}]},
+9:{say:'الآن يخرج حديدان وحده، بدون جهاز تحكم. البرنامج هو الخريطة!',tasks:[
+ {k:'order',t:'رتّب كتل البرنامج',need:'اضغط على الكتل <b>بالترتيب</b> الذي يُخرج حديدان إلى الباب الأخضر، ثم «شغّل». استعمل كل الكتل.',pz:'one',chunks:[['drive forward 2','FF'],['turn right','R'],['drive forward 3','FFF'],['turn left','L'],['drive forward 2','FF'],['turn right','R'],['drive forward 2','FF'],['turn left','L'],['drive forward 1','F']]},
+ {k:'teach',t:'المتاهة في VR',need:'أخرج الروبوت من Wall Maze ببرنامجك، ثم أرسل <b>صورة شاشة</b> للمعلم. إذا وافق، تربح النجمة.',pg:'Wall Maze',steps:['اختر الملعب Wall Maze.','برمج الروبوت ليخرج باستعمال [drive] و [turn] فقط.','خذ صورة شاشة للروبوت عند المخرج مع البرنامج، وأرسلها هنا.']},
+ {k:'quiz',t:'المبرمج المحقّق',need:'اقرأ كل مشكلة واختر السبب أو الحل.',qs:[{q:'ما الفرق بين المحطة 8 والمحطة 9؟',o:['في 9 يتحرك الروبوت وحده ببرنامج','في 9 نقود بالعصي','لا فرق','في 9 لا نحتاج إلى الدماغ'],a:0},{q:'الروبوت يستدير أكثر من اللازم بقليل في كل منعطف. بعد 4 منعطفات؟',o:['الخطأ يكبر وقد يصطدم بالجدار','الخطأ يختفي وحده','يصبح أسرع','لا شيء يتغير'],a:0},{q:'حديدان يتوقف قبل الباب بخانة واحدة. ماذا نصلح؟',o:['نزيد رقم آخر [drive forward]','نحذف كل المنعطفات','نغيّر الملعب','نضيف [repeat]'],a:0}]},
+ {k:'grid',t:'برنامج واحد، 3 محاولات',need:'أوصل حديدان إلى <b>الباب الأخضر</b> في الأعلى. لديك 3 محاولات فقط، ففكّر جيدًا قبل «شغّل».',pz:'one2',theme:'gate',bonus:1}]},
+10:{say:'مستشعر الصدمة يخبر حديدان عندما يلمس جدارًا. لم نعد نحتاج إلى المسطرة!',tasks:[
+ {k:'bump',t:'المسافة أم اللمس؟',need:'أجب عن السؤال: <b>أي برنامج يتوقف دائمًا عند الجدار، مهما كان مكانه؟</b> لتعرف، حرّك الجدار وشغّل A و B.',tip:'البرنامج A يعدّ المليمترات. البرنامج B ينتظر اللمسة. أيهما يعرف أين الجدار؟'},
+ {k:'teach',t:'المتاهة باللمس',need:'أخرج الروبوت من Wall Maze باستعمال <b>مستشعر الصدمة</b>، ثم أرسل صورة شاشة للمعلم.',pg:'Wall Maze',steps:['لكل خط مستقيم: [drive forward] ثم [wait until <Bumper pressed?>] ثم [stop driving].','بعد كل لمسة: ارجع قليلًا ثم استدر.','أرسل صورة الشاشة عند المخرج.'],code:[B('drive forward'),B('wait until &lt;Bumper pressed?&gt;','ctl'),B('stop driving'),B('drive reverse 100 mm'),B('turn right 90 degrees')]},
+ {k:'quiz',t:'لماذا هذه الكتلة؟',need:'كل كتلة في برنامج المتاهة لها سبب. اختر الجواب الصحيح.',qs:[{q:'لماذا نضيف [drive reverse 100 mm] بعد اللمسة؟',o:['ليبتعد عن الجدار قبل أن يستدير','ليصبح أسرع','لإيقاف البرنامج','لا سبب'],a:0},{q:'نسينا [stop driving] بعد [wait until <Bumper pressed?>]. ماذا يحدث؟',o:['يبقى الروبوت يدفع الجدار','يتوقف وحده','يستدير','يرجع إلى البداية'],a:0},{q:'المتاهة تغيّرت والجدار أبعد. أي برنامج ما زال يعمل؟',o:['برنامج مستشعر الصدمة','برنامج المسافات بالمليمتر','الاثنان','لا شيء'],a:0}]},
+ {k:'teach',t:'المتاهة العشوائية',need:'اكتب برنامجًا واحدًا يخرج من <b>3 متاهات مختلفة</b> في Dynamic Wall Maze، ثم أرسل 3 صور شاشة.',bonus:1,pg:'Dynamic Wall Maze',steps:['المتاهة تتغير في كل مرة!','اكتب برنامجًا واحدًا يخرج من 3 متاهات مختلفة (فكرة: [forever] + المستشعر + استدر عند كل لمسة).','أرسل صورة لكل متاهة.']}]},
+11:{say:'مستشعر المسافة عين حديدان الجديدة: يقيس كم مليمترًا بينه وبين ما أمامه، ويصغر الرقم كلما اقترب.',tasks:[
+ {k:'sense',t:'قف قبل المكعب',need:'اكتب في الكتلة الرقم الذي يجعل حديدان يتوقف <b>قبل</b> المكعب، في المسافة المطلوبة، ثم اضغط «شغّل». 3 جولات.',tip:'الرقم في [wait until] هو المسافة التي يبدأ عندها التوقف. لكن الروبوت ينزلق قليلًا بعد أمر التوقف!',rounds:[{cubes:[900],min:80,max:150,say:'أوقف حديدان قبل المكعب، والفجوة بين <b>80 و 150 مم</b>.'},{cubes:[650],min:20,max:50,say:'أقرب! الفجوة بين <b>20 و 50 مم</b>، دون أن يلمس المكعب.'},{cubes:[400,800,1150],min:100,max:180,say:'نفس البرنامج في 3 ممرات، والمكعب في مكان مختلف كل مرة. الفجوة بين <b>100 و 180 مم</b> في الممرات الثلاثة.'}]},
+ {k:'quiz',t:'اقرأ المستشعر',need:'فكّر كيف يرى مستشعر المسافة العالم، واختر الجواب.',qs:[{q:'حديدان يقترب من الجدار. ماذا يحدث لرقم مستشعر المسافة؟',o:['يصغر','يكبر','لا يتغير','يصبح سالبًا'],a:0},{q:'نقلنا المكعب أبعد بـ 300 مم. أي برنامج ما زال يتوقف قبله مباشرة؟',o:['[wait until <Front Distance < 100 mm>]','[drive forward 600 mm]','الاثنان','لا شيء'],a:0},{q:'لماذا نستعمل [Print] مع مستشعر المسافة؟',o:['لنرى الأرقام التي يقرأها ونختار رقمًا مناسبًا','لنطبع ورقة','ليصبح أسرع','لإيقاف المحرك'],a:0}]},
+ {k:'teach',t:'متاهة بلا لمس في VR',bonus:1,need:'أخرج الروبوت من Wall Maze باستعمال <b>مستشعر المسافة</b>: يتوقف قبل كل جدار <b>دون أن يلمسه</b>. أرسل صورة شاشة للمعلم.',pg:'Wall Maze',steps:['لكل خط مستقيم: [drive forward] ثم [wait until <Front Distance in mm < 50>] ثم [stop driving].','ثم استدر نحو الطريق المفتوح.','الشرط: لا يلمس الروبوت أي جدار. أرسل صورة الشاشة عند المخرج.'],code:[B('drive forward'),B('wait until &lt;Front Distance in mm &lt; 50&gt;','ctl'),B('stop driving')]}]},
+12:{say:'حديدان يتحرك عندما تقترب يدك، كأنه سحر! السر: [forever] يجعله ينظر بالمستشعر طوال الوقت.',tasks:[
+ {k:'hand',t:'اليد السحرية',need:'اختر الرقم والحركتين لتنجح كل مهمة. <b>[if]</b> = اليد قريبة، <b>[else]</b> = اليد بعيدة. جرّب بيدك، ثم «تحقق».',goals:[{say:'اهرب من اليد: يرجع عندما تقترب، ويقف عندما تبتعد.',A:'rev',B:'stop'},{say:'«Reverse, Reverse!»: يتقدم دائمًا، ويقف فقط عندما تكون يدك أمامه.',A:'stop',B:'fwd'},{say:'الحارس: يتقدم نحو يدك، ويرجع إذا اقتربت كثيرًا، فيبقى على مسافة منها.',A:'rev',B:'fwd'}]},
+ {k:'quiz',t:'لماذا forever؟',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'حذفنا [forever]. ماذا يحدث؟',o:['البرنامج ينظر إلى المستشعر مرة واحدة فقط ثم ينتهي','يعمل كما كان','يصبح أسرع','الروبوت يتحرك وحده إلى الأبد'],a:0},{q:'يدك على بعد 300 مم والبرنامج [if <Front Distance < 200 mm>]. أي جزء يعمل؟',o:['جزء [else]','جزء [if]','الجزآن معًا','لا شيء'],a:0},{q:'أين نرى رقم مستشعر المسافة مباشرة على الروبوت الحقيقي؟',o:['في لوحة المستشعرات (Dashboard) على شاشة الدماغ','على البطارية','على العجلات','لا يمكن رؤيته'],a:0}]}]},
+13:{say:'المستشعر البصري (Optical) يرى الألوان. مثل الرحّالة الذي يقرأ العلامات في الطريق، حديدان يقرأ الألوان ويقرر.',tasks:[
+ {k:'color',t:'طريق الألوان',need:'اختر ماذا يفعل حديدان عند كل لون، ليصل وحده إلى <b>الباب الأزرق</b> ويتوقف عليه. خريطتان.',tip:'تتبّع الطريق بإصبعك: أين يجب أن يستدير؟ وما لون المربع هناك؟',levels:[{map:["..E.#", "#....", "R.G..", "...#.", "S...#"]},{map:["...GE", ".#...", "....#", "G..R.", "S.#.."]}]},
+ {k:'quiz',t:'عين الألوان',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'لماذا نرفع ضوء المستشعر بكتلة [set optical light]؟',o:['ليرى الألوان بدقة أكبر','ليضيء الطريق للسائق','ليُسرع الروبوت','لشحن البطارية'],a:0},{q:'في الخريطة الأولى الأحمر = يمين، وفي الثانية الأحمر = يسار. لماذا؟',o:['المبرمج يختار القاعدة حسب الطريق','المستشعر تغيّر','الأحمر لا معنى له','خطأ في الروبوت'],a:0},{q:'كل المكعبات زرقاء والقاعدة «أزرق = استدر يمينًا». طريقك يحتاج يسارًا مرة واحدة. ما الحل؟',o:['نستعمل ألوانًا مختلفة، أو نعدّ المكعبات في البرنامج','لا مشكلة','الروبوت سيعرف وحده','نطفئ المستشعر'],a:0}]},
+ {k:'color',t:'الدرج الطويل',bonus:1,lim:0,need:'خريطة أطول، والقواعد مختلفة. فكّر جيدًا: <b>بدون أي خطأ</b>.',levels:[{map:[".E...#", ".GR...", ".#GR..", "...GR#", ".#..GR", "#....S"]}]}]},
+14:{say:'حديدان يدفع المكعبات خارج المربع. المستشعر البصري ينظر إلى الأرض ويرى الخط الأحمر: هنا الحافة!',tasks:[
+ {k:'pusher',t:'منظّف الساحة',need:'اختر <b>مسافة الرجوع</b> و<b>زاوية الاستدارة</b> لتخرج المكعبات الثلاثة من المربع في <b>أقل من دقيقة</b>.',tip:'زاوية 180 تعيده في نفس الخط. زاوية مثل 100 أو 135 تجعله يزور أماكن جديدة.',cubes:[[250,300],[640,260],[450,500]],limit:60},
+ {k:'quiz',t:'على الحافة',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'لماذا يرجع حديدان قليلًا قبل أن يستدير؟',o:['ليبتعد عن الحافة فلا يخرج وهو يستدير','ليصبح أسرع','ليرى المكعب','لا سبب'],a:0},{q:'في هذا الدرس، المستشعر البصري ينظر إلى...',o:['الأرض، ليرى الخط الأحمر','الأمام، ليقيس المسافة','السماء','العجلات'],a:0},{q:'حديدان يستدير 180 درجة كل مرة. ماذا يحدث غالبًا؟',o:['يذهب ويعود في نفس الخط ويترك مكعبات','يزور كل الساحة','يتوقف','يخرج من المربع'],a:0}]},
+ {k:'teach',t:'قلعة VR',bonus:1,need:'في ملعب Castle Crasher: ادفع قطع القلعة خارج المنصة <b>دون أن يسقط الروبوت</b>. استعمل <b>Down Eye</b> ليرى الحافة الحمراء. أرسل صورة شاشة.',pg:'Castle Crasher',steps:['اختر الملعب Castle Crasher.','[forever]: [drive forward]، وإذا رأى [Down Eye] الأحمر: ارجع قليلًا ثم استدر.','خذ صورة شاشة بعد أن تُسقط قطعًا كثيرة، مع البرنامج.'],code:[B('forever','ctl'),B('drive forward','in'),B('if &lt;Down Eye detects red?&gt; then','ctl in'),B('drive reverse 200 mm','in2'),B('turn right 135 degrees','in2')],shot:'الملعب، وقطع القلعة <b>خارج المنصة</b>، والروبوت ما زال فوقها.'}]},
+15:{say:'ضوء Touch LED يتكلم مع البرنامج: أخضر = انطلق! أحمر = قف. مثل الإشارة في ساحة المدينة.',tasks:[
+ {k:'led',t:'واحد، اثنان، ثلاثة: أخضر!',need:'اكتب البرنامج للأخضر والأحمر، ثم قُد حديدان إلى البئر <b>بتغيير لون الضوء فقط</b>. انتبه للجمال!',tip:'البرنامج يقرر، وأنت تغيّر اللون فقط. إذا لم يتحرك مع الأخضر، راجع البرنامج.',colors:['green','red'],cross:[330,680]},
+ {k:'quiz',t:'أسرار الضوء',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'لماذا نضع [wait 0.1 seconds] داخل [forever]؟',o:['البرنامج أسرع من المستشعر: الانتظار القصير يجعله يقرأ جيدًا','ليتوقف الروبوت','لإطفاء الضوء','لا فائدة'],a:0},{q:'ما هي [My Block]؟',o:['كتلة نصنعها بأنفسنا تجمع عدة كتل باسم واحد','كتلة من VEX لا تتغير','مستشعر جديد','اسم الروبوت'],a:0},{q:'جهاز التحكم في التلفاز يرسل إشارة غير مرئية إلى الجهاز. ماذا نسميها؟',o:['أشعة تحت الحمراء (IR)','صوت','مغناطيس','ماء'],a:0}]},
+ {k:'led',t:'إلى البئر وعودة',bonus:1,need:'ثلاثة ألوان! لون للتقدم، ولون للرجوع، ولون للتوقف. اذهب إلى البئر ثم <b>ارجع إلى البداية</b> دون أن تصطدم.',colors:['green','blue','red'],cross:[330,680],back:1}]},
+16:{say:'التحدي الكبير في فاس: اهدم أبراج المكعبات! تذكّر كل ما تعلّمناه: التخطيط، الحركة، والسرعة.',tasks:[
+ {k:'grid',t:'اهدم الأبراج الثلاثة',need:'اكتب برنامجًا يمرّ على <b>الأبراج الثلاثة</b> ليهدمها، ثم يصل إلى <b>الباب الأخضر</b>، بـ 10 أوامر أو أقل.',pz:'crash',theme:'cubes'},
+ {k:'quiz',t:'السرعة والقوة',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'سرعة الروبوت في VEXcode في البداية هي...',o:['50%','100%','10%','0%'],a:0},{q:'بأي كتلة نغيّر سرعة الروبوت؟',o:['[set drive velocity]','[turn for]','[wait]','[print]'],a:0},{q:'سرعة 100% تهدم البرج بقوة. ما عيبها؟',o:['الروبوت أقل دقة وقد ينزلق أو ينحرف','لا عيب','البطارية تُشحن','الروبوت يتوقف'],a:0}]},
+ {k:'grid',t:'سباق الأبراج الأربعة',bonus:1,need:'أربعة أبراج في المدينة! اهدمها كلها ثم اذهب إلى <b>الباب الأخضر</b>. لديك <b>3 محاولات</b> فقط.',pz:'crash2',theme:'cubes'}]}
+};
+
+/* what we learned in class, shown before the exercises of each station */
+const LEARN={"1": {"p": ["في <b>ملصق القطع</b> (Parts Poster) نعرف اسم كل قطعة وعملها: دبوس يربط، عارضة تبني، محور تدور فيه العجلة.", "نركّب BaseBot بدليل التركيب: نعدّ القطع، نتبع الأسهم، ونقارن مع الصورة.", "<b>تفتيش المهندس</b>: كل دبوس وكل كابل حتى «كليك»، والعجلات تدور بحرّية."], "key": "نعرف القطع قبل أن نركّب، ونتحقق قبل أن نشغّل."}, "2": {"p": ["العصا قليلًا = حركة بطيئة ودقيقة. العصا إلى الآخر = سرعة كاملة.", "التاكسي يبطئ قبل المنعطف وقبل المربع الأحمر، ولا يلمس العمارات (+5 ثوانٍ).", "القيادة <b>إلى الخلف</b> أصعب: كل شيء يبدو معكوسًا، فنقود ببطء أكثر."], "key": "السائق الجيد دقيق قبل أن يكون سريعًا."}, "3": {"p": ["نفس الروبوت ونفس جهاز التحكم، لكن العصاتان تعملان بـ <b>4 طرق</b>: Left Arcade، Right Arcade، Split Arcade، Tank.", "في <b>Tank</b>: كل عصا تحرك عجلات جهة. في <b>Arcade</b>: عصا (أو عصاتان) للتقدم وللاستدارة.", "لنعرف طريقة سرية: نحرّك كل عصا وحدها قليلًا ونلاحظ ماذا يحدث."], "key": "لا توجد طريقة «أفضل» للجميع: نقيس الوقت ونختار الأسهل لنا."}, "4": {"p": ["البرنامج يبدأ من [when started]، والروبوت يقرأ من الأعلى إلى الأسفل، وينهي كتلة قبل التي بعدها.", "[drive forward] و [drive reverse] تقيسان بالمليمتر: 300 مم = 30 سم = مسطرة.", "المكان النهائي = ما تقدّمناه ناقص ما رجعناه. نتوقّع أولًا، ثم نجرّب ونقيس."], "key": "قبل أن تشغّل، توقّع! ثم قارن توقّعك بما حدث."}, "5": {"p": ["مستشعر الاتجاه في الدماغ يعطي <b>Heading</b> بالدرجات: 0 أمام، 90 يمين، 180 خلف، 270 يسار.", "[turn right 90] = ربع دورة. أربع مرات = دورة كاملة (360).", "في عالم VR، المحور <b>Y</b> يتغير عندما نتقدم أو نرجع، والمحور <b>X</b> عندما نتحرك نحو اليمين أو اليسار."], "key": "الاستدارة تغيّر الاتجاه فقط، ولا تغيّر المكان."}, "6": {"p": ["[repeat] يكرر الكتل التي بداخله عددًا من المرات.", "المربع = 4 أضلاع، ونستدير 90 درجة في كل زاوية.", "في كل شكل مغلق، مجموع الاستدارات = 360 درجة (أو أكثر في النجمة)."], "key": "إذا رأيت نفس الكتل تتكرر، استعمل [repeat]."}, "7": {"p": ["نكتب الخطوات على ورقة قبل أن نبرمج: هذه هي <b>الخوارزمية</b>.", "نقسم الطريق الطويل إلى أجزاء: تقدّم، استدر، تقدّم...", "نجرب، نلاحظ الخطأ، ونصلح جزءًا واحدًا في كل مرة."], "key": "المبرمج الماهر يخطط، ثم يبرمج، ثم يختبر."}, "8": {"p": ["نجرّب <b>4 طرق للقيادة</b> (Left Arcade، Right Arcade، Split Arcade، Tank) ونختار المفضلة.", "في المتاهة لنا 3 أرواح: نقود ببطء قبل المنعطفات، فالدقة أهم من السرعة.", "المكعب يهرب في المنعطف، فنصنع <b>دافعة U</b> بعارضتين. والمرشد يعطي أوامر بالمربعات فقط: «تقدّم 2»، «استدر يمينًا»."], "key": "أوامر واضحة بالمربعات = برنامج جاهز للحصة 9."}, "9": {"p": ["البرنامج <b>الذاتي</b> (Autonomous): الروبوت يتحرك وحده، بدون جهاز تحكم.", "نقيس كل جزء من الطريق، ثم نحوله إلى كتل [drive] و [turn].", "خطأ صغير في كل منعطف يكبر في آخر الطريق، فنصلحه مبكرًا."], "key": "البرنامج هو خريطة الطريق: ترتيب الكتل مهم جدًا."}, "10": {"p": ["<b>مستشعر الصدمة</b> (Bumper) يعرف متى يلمس الروبوت شيئًا.", "[wait until <Bumper pressed?>] ينتظر حتى يلمس الروبوت الجدار.", "مع المستشعر لا نقيس المسافة: الروبوت يتوقف عند الجدار أينما كان."], "key": "المستشعر يجعل الروبوت يتفاعل مع ما حوله، لا يتبع أرقامًا فقط."}, "11": {"p": ["<b>مستشعر المسافة</b> يقيس كم مليمترًا بين الروبوت والشيء الذي أمامه.", "كلما اقترب الروبوت، <b>صغُر</b> الرقم.", "[wait until <Front Distance < 100 mm>] ينتظر حتى يصبح الشيء قريبًا، ثم ننفّذ [stop driving]."], "key": "مع المستشعر، يتوقف الروبوت قبل المكعب أينما كان."}, "12": {"p": ["[forever] يكرر الكتل التي بداخله بلا توقف.", "[if ... else]: إذا كان الشرط صحيحًا نفعل شيئًا، وإلا نفعل شيئًا آخر.", "الروبوت يسأل المستشعر مرات كثيرة في كل ثانية، فيتفاعل فورًا."], "key": "[forever] + [if] = روبوت ينتبه دائمًا لما حوله."}, "13": {"p": ["<b>المستشعر البصري</b> (Optical) يعرف لون الشيء الذي أمامه.", "نربط كل لون بحركة: هذه <b>قاعدة</b> نكتبها في البرنامج.", "ضوء المستشعر يساعده ليرى الألوان بدقة أكبر."], "key": "الألوان علامات في الطريق، والبرنامج يقرر ماذا تعني."}, "14": {"p": ["المستشعر البصري يمكن أن ينظر إلى <b>الأرض</b> ليرى خطًا ملوّنًا.", "عند الخط الأحمر: نرجع قليلًا ثم نستدير، فلا يخرج الروبوت.", "مسافة الرجوع وزاوية الاستدارة تغيّران الطريق كله: نجرب ونعدّل."], "key": "رقم صغير في البرنامج يغيّر سلوك الروبوت كثيرًا: جرّب، لاحظ، عدّل."}, "15": {"p": ["<b>Touch LED</b> زر يضيء بألوان، والبرنامج يقرأ لونه.", "[My Block] كتلة نصنعها بأنفسنا لنرتّب البرنامج.", "[wait 0.1 seconds] داخل [forever] يعطي المستشعر وقتًا ليقرأ جيدًا."], "key": "الإنسان يغيّر اللون، والبرنامج يقرر الحركة."}, "16": {"p": ["نخطط الطريق قبل أن نبرمج: أين الأبراج؟ وما أقصر طريق؟", "[set drive velocity] يغيّر السرعة، وهي 50% في البداية.", "السرعة الكبيرة قوية لكنها أقل دقة."], "key": "المهندس الجيد يجمع الدقة والقوة في الوقت المناسب."}};
+
+/* ---------- state: demo only, saved in this browser ---------- */
+const KEY='rtech2-home-v2';
+let S={name:'',stars:{},pend:{},best:{},open:3,resp:{},at:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+/* ---------- the Google Sheet ----------
+   Paste the web app link of the sheet's Apps Script here (it ends with /exec).
+   Empty = mockup mode: any nickname, password 1234, everything stays in this browser. */
+const API='https://script.google.com/macros/s/AKfycbyQ3A--foTjuGBtomlYgfM4pK9wZLCYqcSBAjpmmfXz-P-X6tCdyjx2OVROzy_5mDHtfQ/exec';
+const LIVE=!!API;
+let BOARD=[],lastSync=0,stTimer=null;
+if(!LIVE)S.open=16;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(LIVE&&S.token){clearTimeout(stTimer);stTimer=setTimeout(()=>call('state',{state:{resp:S.resp,at:S.at,best:S.best}}).catch(()=>{}),2500)}};
+async function call(a,x){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a,token:S.token},x||{}))});return r.json()}
+function applySnap(d,withState){S.name=d.nick;S.open=d.open;S.stars=d.stars||{};
+ const p={};Object.keys(d.pend||{}).forEach(k=>p[k]=typeof S.pend[k]==='string'?S.pend[k]:1);S.pend=p;BOARD=d.board||[];lastSync=Date.now();
+ if(withState&&d.state){S.resp=d.state.resp||{};S.at=d.state.at||{};S.best=d.state.best||{}}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function netErr(){bibo(false,'لا يوجد اتصال بالإنترنت. حاول بعد قليل.')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const total=()=>Object.keys(S.stars).length;
+const lvStars=n=>L[n]?L[n].tasks.filter((_,i)=>S.stars[n+'-'+i]).length:0;
+const SAMPLE=[['صقر الأطلس',21],['نجمة الصحراء',18],['روبو_ياسين',15],['البرق',11],['زيتونة',8]];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- drawing helpers ---------- */
+const star8=(cx,cy,R)=>{let p=[];for(let k=0;k<16;k++){const a=(k*22.5-90)*Math.PI/180,r=k%2?R*0.765:R;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')};
+const domePath=(w,h)=>`M0 ${h}V${h*.42}C0 ${h*.12} ${w*.3} 0 ${w/2} 0C${w*.7} 0 ${w} ${h*.12} ${w} ${h*.42}V${h}Z`;
+const archPath=(w,h)=>{const r=w/2*0.98,cx=w/2,sy=r*1.05;return `M0 ${h}V${sy}A${r} ${r} 0 1 1 ${w} ${sy}V${h}Z`};
+const bgSvg=`<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><g fill='none' stroke='%23b89a62' stroke-opacity='.22' stroke-width='1.2'><polygon points='${star8(32,32,20)}'/><polygon points='${star8(0,0,20)}'/><polygon points='${star8(64,0,20)}'/><polygon points='${star8(0,64,20)}'/><polygon points='${star8(64,64,20)}'/><rect x='26' y='26' width='12' height='12' transform='rotate(45 32 32)'/></g></svg>`;
+document.body.style.backgroundImage=`url("data:image/svg+xml,${bgSvg.replace(/</g,'%3C').replace(/>/g,'%3E').replace(/#/g,'%23')}")`;
+const strip=`<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14'><rect width='28' height='14' fill='%2313715b'/><path d='M0 14L7 4L14 14z' fill='%23e5a433'/><path d='M14 14L21 4L28 14z' fill='%231f4fa3'/><circle cx='14' cy='4' r='2' fill='%23fff'/></svg>`;
+$('strip').style.backgroundImage=`url("data:image/svg+xml,${strip.replace(/</g,'%3C').replace(/>/g,'%3E')}")`;
+
+const SCENES={
+ fes:`<rect width="800" height="170" fill="#bfe0e8"/><circle cx="660" cy="44" r="22" fill="#ffd77a"/>
+  <rect x="0" y="118" width="800" height="52" fill="#d9b98a"/>
+  ${[30,110,190,520,600,700].map((x,i)=>`<rect x="${x}" y="${84+i%3*8}" width="${60+i%2*16}" height="${60}" fill="#f6efe2"/><rect x="${x+14}" y="${100+i%3*8}" width="10" height="14" rx="5" fill="#1f4fa3"/>`).join('')}
+  <rect x="440" y="30" width="40" height="110" fill="#e8dcc4"/><rect x="436" y="24" width="48" height="12" fill="#13715b"/><rect x="452" y="6" width="16" height="20" fill="#e8dcc4"/><path d="M456 6h8l-4-6z" fill="#e5a433"/><rect x="448" y="50" width="24" height="10" fill="#13715b"/><rect x="452" y="74" width="16" height="22" rx="8" fill="#1f4fa3"/>
+  <rect x="260" y="56" width="170" height="114" fill="#c79b63"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${262+i*21}" y="48" width="12" height="12" fill="#c79b63"/>`).join('')}
+  <rect x="276" y="70" width="138" height="100" fill="#1f4fa3"/>${[0,1,2,3,4,5].map(i=>`<polygon points="${star8(290+i*22,82,7)}" fill="#e5a433"/>`).join('')}
+  <path d="M${300} 170V${125}A${46} ${46} 0 1 1 ${390} ${125}V170Z" fill="#13715b"/><path d="M${312} 170V${130}A${34} ${34} 0 1 1 ${378} ${130}V170Z" fill="#2b2118"/>`,
+ atlas:`<rect width="800" height="170" fill="#cfe6f0"/><path d="M0 150L120 40L230 140L340 30L470 150L590 50L720 130L800 80V170H0z" fill="#8a6f5a"/>
+  <path d="M120 40L150 68L132 64L120 76L106 66L94 70z M340 30L372 60L352 56L340 70L326 58L312 62z M590 50L620 76L600 72L590 84L578 74L566 78z" fill="#fff"/>
+  <rect x="0" y="140" width="800" height="30" fill="#7d9b55"/>
+  <rect x="420" y="88" width="160" height="70" fill="#b5532e"/><rect x="408" y="70" width="30" height="88" fill="#a2472a"/><rect x="562" y="70" width="30" height="88" fill="#a2472a"/>
+  ${[0,1,2,3].map(i=>`<rect x="${410+i*7}" y="62" width="4" height="9" fill="#a2472a"/><rect x="${564+i*7}" y="62" width="4" height="9" fill="#a2472a"/>`).join('')}
+  <path d="M488 158V128A12 12 0 0 1 512 128V158z" fill="#2b2118"/><path d="M455 104h12v10h-12zM533 104h12v10h-12z" fill="#2b2118"/>
+  <g transform="translate(190 124)"><circle r="30" fill="none" stroke="#5b3a22" stroke-width="5"/>${[0,45,90,135].map(a=>`<line x1="-30" x2="30" transform="rotate(${a})" stroke="#5b3a22" stroke-width="3"/>`).join('')}<circle r="6" fill="#5b3a22"/></g><rect x="130" y="150" width="120" height="8" fill="#3d8bc0"/>`,
+ sahara:`<rect width="800" height="170" fill="#1b2a52"/>${[[60,30],[140,60],[230,22],[300,50],[520,28],[600,64],[700,36],[760,70],[410,18]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="#fff"/>`).join('')}
+  <path d="M680 30a22 22 0 1 0 18 34a17 17 0 1 1 -18 -34z" fill="#ffd77a"/><polygon points="${star8(360,46,9)}" fill="#e5a433"/>
+  <path d="M0 120Q140 70 300 118T620 104T800 112V170H0z" fill="#d98f45"/><path d="M0 146Q200 110 420 150T800 140V170H0z" fill="#e9a95c"/>
+  <g fill="#3b2516"><path d="M450 112q14-30 34-6q12-14 22 0l6 4q10-6 14-26q4-6 10-2l-2 8q-6 18-16 26l2 30h-6l-3-24h-26l-3 24h-6l-2-26q-14 0-28-8z"/></g>`,
+ marrakech:`<rect width="800" height="170" fill="#f2c27a"/><circle cx="120" cy="50" r="26" fill="#ffe3a3"/>
+  <rect x="560" y="20" width="44" height="130" fill="#c26a43"/><rect x="570" y="4" width="24" height="18" fill="#c26a43"/><circle cx="582" cy="0" r="5" fill="#e5a433"/><path d="M570 44h24v22h-24z" fill="#1f4fa3" opacity=".6"/><path d="M576 80h12v26h-12z" fill="#13715b"/>
+  <rect x="0" y="138" width="800" height="32" fill="#c99560"/>
+  ${[60,180,300,420].map((x,i)=>`<path d="M${x} 140L${x+46} 96L${x+92} 140z" fill="${['#c0532d','#13715b','#1f4fa3','#e5a433'][i]}"/><rect x="${x+8}" y="140" width="76" height="14" fill="#7a4b2a"/>`).join('')}
+  ${[680,740].map(x=>`<rect x="${x}" y="70" width="8" height="70" fill="#6b4a2b"/><path d="M${x+4} 70q-30-4-40 14M${x+4} 70q30-4 40 14M${x+4} 70q-18-22-34-22M${x+4} 70q18-22 34-22" stroke="#2f7a46" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}`
+};
+
+const TITLES=[['مبتدئ',0,'#8a8f8c','بداية الرحلة',''],['متعلّم',10,'#13715b','يعرف القطع وأولى الحركات','نحو المحطة 4'],['مساعد',25,'#1d8a8a','يقود ويبرمج حركات بسيطة','نحو المحطة 9'],['صانع',45,'#1f4fa3','يخرج من متاهات فاس','نحو المحطة 16'],['حِرفي',75,'#7a4fa3','يتقن المستشعرات والأذرع','نحو المحطة 27'],['ماهر',110,'#c0532d','يحل التحديات الكبيرة','نحو المحطة 40'],['معلّم',140,'#e5a433','أعلى لقب في رحلة حديدان','يحتاج أيضًا التحديات الإضافية']];
+const titleOf=s=>{let k=0;TITLES.forEach((t,j)=>{if(s>=t[1])k=j});return k};
+const medalSvg=(k,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,29)}" fill="${TITLES[k][2]}" stroke="#e5a433" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="#fffaf0"/><text x="30" y="37" text-anchor="middle" font-size="18" font-weight="800" fill="${TITLES[k][2]}">${k+1}</text></svg>`;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLS=['#e5a433','#13715b','#1f4fa3','#c0532d','#ffd77a'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function burst(x,y,n,spread){if(RM)return;const fx=$('fx');for(let k=0;k<n;k++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),z=10+Math.random()*16;
+  s.setAttribute('width',z);s.setAttribute('height',z);s.setAttribute('viewBox','0 0 60 60');s.innerHTML=`<polygon points="${star8(30,30,29)}" fill="${pick(COLS)}"/>`;
+  s.style.cssText=`position:absolute;left:${x-z/2}px;top:${y-z/2}px`;fx.appendChild(s);
+  const a=Math.random()*Math.PI*2,d=(spread||120)*(.4+Math.random()*.8),dx=Math.cos(a)*d,dy=Math.sin(a)*d;
+  s.animate([{transform:'translate(0,0) rotate(0) scale(.3)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${360+Math.random()*360}deg) scale(1)`,opacity:1,offset:.7},{transform:`translate(${dx}px,${dy+60}px) rotate(720deg) scale(.6)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove()}}
+function flyStar(el){const t=$('tot').getBoundingClientRect();if(!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ burst(x,y,22,140);if(RM)return;const s=document.createElement('div');s.textContent='★';s.style.cssText=`position:absolute;left:${x-30}px;top:${y-30}px;width:60px;height:60px;font-size:60px;line-height:60px;text-align:center;color:#e5a433;text-shadow:0 0 18px #ffd77a`;$('fx').appendChild(s);
+ const dx=t.left+t.width/2-x,dy=t.top+t.height/2-y;
+ s.animate([{transform:'scale(.2) rotate(0)'},{transform:'scale(2.2) rotate(360deg)',offset:.35},{transform:'scale(1.8) rotate(400deg)',offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.4) rotate(1080deg)`}],{duration:1500,easing:'ease-in-out'}).onfinish=()=>{s.remove();$('tot').parentNode.animate([{transform:'scale(1)'},{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:400});
+  const tr=$('tot').getBoundingClientRect();burst(tr.left+tr.width/2,tr.top+tr.height/2,10,50)};
+ el.animate&&el.animate([{transform:'scale(1) rotate(0)'},{transform:'scale(1.8) rotate(-20deg)'},{transform:'scale(1) rotate(0)'}],{duration:700,delay:300})}
+const HAPPY=['أحسنت!','رائع!','تبارك الله عليك!','ممتاز يا بطل!','واو! برافو!'],SAD=['حاول مرة أخرى!','قريب! فكّر قليلًا','لا بأس، جرّب من جديد'];
+let toastT;
+function bibo(happy,text){const t=$('toast');clearTimeout(toastT);
+ t.innerHTML=`<div style="display:flex;align-items:flex-end;gap:6px;direction:rtl"><svg width="70" height="75" viewBox="0 0 60 64" id="tb"><use href="#${happy?'bibo':'bibosad'}"/></svg><div class="bub">${text||pick(happy?HAPPY:SAD)}</div></div>`;
+ const b=$('tb');if(!RM){t.firstChild.animate([{transform:'translateY(120px)'},{transform:'translateY(0)'}],{duration:300,easing:'ease-out'});
+  b.animate(happy?[{transform:'translateY(0) rotate(0)'},{transform:'translateY(-22px) rotate(-12deg)'},{transform:'translateY(0) rotate(0)'},{transform:'translateY(-14px) rotate(12deg)'},{transform:'translateY(0)'}]
+   :[{transform:'rotate(0)'},{transform:'rotate(-14deg)'},{transform:'rotate(12deg)'},{transform:'rotate(-8deg)'},{transform:'rotate(0)'}],{duration:900,iterations:2})}
+ toastT=setTimeout(()=>{t.innerHTML=''},2600)}
+function shake(el){if(!RM&&el&&el.animate)el.animate([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(9px)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:380})}
+function pop(el){if(RM||!el)return;el.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:350});const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,8,60)}
+function cheer(){$('tot').textContent=total();paintStatus()}
+function award(n,i){if(S.stars[n+'-'+i])return;const before=titleOf(total());S.stars[n+'-'+i]=1;save();cheer();
+ if(LIVE)call('star',{id:n+'-'+i}).then(d=>{if(d.ok){applySnap(d);cheer()}}).catch(netErr);const k=titleOf(total());
+ if(k>before)setTimeout(()=>{ov(`<div class="party">${medalSvg(k,120)}<h3>مبروك! أصبحت «${TITLES[k][0]}»</h3><p>${TITLES[k][3]}. ${k<TITLES.length-1?`اللقب التالي: «${TITLES[k+1][0]}» عند ${TITLES[k+1][1]} نجمة.`:'وصلت إلى أعلى لقب!'}</p><button class="b1" id="ovx">رائع!</button></div>`);$('ovx').onclick=close;const m=$('ovc').querySelector('svg');if(!RM){m.animate([{transform:'scale(0) rotate(-540deg)'},{transform:'scale(1.2) rotate(20deg)',offset:.7},{transform:'scale(1) rotate(0)'}],{duration:1100,easing:'ease-out'});[0,400,800].forEach(d=>setTimeout(()=>burst(innerWidth/2,innerHeight/2-80,30,260),d))}},1900)}
+
+/* ---------- login (mockup) ---------- */
+function showLogin(){
+ $('login').classList.remove('hide');$('home').classList.add('hide');$('level').classList.add('hide');$('who').classList.add('hide');setTint('#13715b');$('pmy').classList.add('hide');$('plb').classList.add('hide');$('backbtn').classList.add('hide');$('lvchip').classList.add('hide');document.body.classList.remove('inlevel');
+ $('login').innerHTML=`<div class="door"><svg class="frame" viewBox="0 0 520 560" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="${archPath(520,560)}" fill="#13715b"/><path d="${archPath(520,560)}" fill="none" stroke="#e5a433" stroke-width="10" transform="translate(26 26) scale(.9)"/></svg>
+  <div style="position:relative"><svg width="76" height="81" viewBox="0 0 60 64" aria-hidden="true"><use href="#bibo"/></svg>
+  <h2 style="font-size:34px;margin:6px 0">باب الرحلة</h2><p style="margin:0 0 14px">اكتب لقبك وكلمة السر التي أعطاك إياها المعلم.</p>
+  <form id="lf"><label for="nm">اللقب</label><input id="nm" maxlength="16" autocomplete="username" required>
+  <label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required dir="ltr">
+  <button class="b1" style="background:#e5a433;color:#22302d;margin-top:6px">ادخل</button><div class="fb" id="lfb" style="color:#ffd9d2"></div>
+  ${LIVE?'':'<p style="font-size:13px;opacity:.85;margin:0">للتجربة: أي لقب، وكلمة السر <b dir="ltr">1234</b></p>'}</form></div></div>`;
+ $('lf').onsubmit=async e=>{e.preventDefault();const v=$('nm').value.trim(),pw=$('pw').value.trim();
+  if(!LIVE){if(pw!=='1234'){$('lfb').textContent='كلمة السر غير صحيحة. اسأل المعلم.';return}S.name=v;save();home();return}
+  $('lfb').textContent='لحظة...';
+  try{const d=await call('login',{nick:v,pw});
+   if(!d.ok){$('lfb').textContent=d.err==='inactive'?'حسابك غير مفعّل. اسأل المعلم.':'اللقب أو كلمة السر غير صحيحة. اسأل المعلم.';return}
+   S.token=d.token;applySnap(d,true);home()}catch(err){$('lfb').textContent='لا يوجد اتصال بالإنترنت. حاول بعد قليل.'}};
+}
+
+/* ---------- map ---------- */
+function stationsSvg(l,W){
+ const list=SESS.filter(s=>s[0]>=l.from&&s[0]<=l.to),cols=Math.max(3,Math.min(8,Math.floor((W-60)/118))),step=(W-116)/(cols-1),RH=150,rows=Math.ceil(list.length/cols),H=rows*RH+10;
+ const pos=list.map((s,k)=>{const r=Math.floor(k/cols),c=k%cols;return [r%2?58+c*step:W-58-c*step,64+r*RH]});
+ let d=`M${pos[0][0]} ${pos[0][1]}`;
+ for(let k=1;k<pos.length;k++){const a=pos[k-1],b=pos[k];if(a[1]===b[1])d+=`L${b[0]} ${b[1]}`;else{const side=a[0]>W/2?1:-1;d+=`C${a[0]+side*50} ${a[1]},${b[0]+side*50} ${b[1]},${b[0]} ${b[1]}`}}
+ const words=t=>{const w=t.split(' ');if(t.length<=14)return[t];let a='',i=0;while(i<w.length&&(a+w[i]).length<=Math.ceil(t.length/2)+2)a+=(a?' ':'')+w[i++];return[a,w.slice(i).join(' ')]};
+ const cur=curStation(),st=list.map((s,k)=>{const n=s[0],[x,y]=pos[k],has=!!L[n],op=has&&n<=S.open,sc=lvStars(n),max=has?L[n].tasks.length:0,lab=words(s[2]);
+  return `<g class="stn ${op?'open':'locked'}" data-n="${n}" tabindex="0" role="button" aria-label="الحصة ${n}: ${esc(s[2])}${op?'':' (مقفلة)'}"><g class="lift">
+   ${op?`<polygon class="glow" points="${star8(x,y,40)}" fill="${l.c}" opacity=".18"/>`:''}
+   <polygon points="${star8(x,y,33)}" fill="${op?l.c:'var(--plaster)'}" stroke="${op?'#e5a433':'var(--line)'}" stroke-width="3"/>
+   <circle cx="${x}" cy="${y}" r="17" fill="${op?'#fffaf0':'var(--card)'}"/>
+   ${op?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="19" font-weight="800" fill="#22302d">${n}</text>`:`<use href="#lock" x="${x-10}" y="${y-10}" width="20" height="20" style="color:var(--mut)"/>`}
+   ${op?`<text x="${x}" y="${y+52}" text-anchor="middle" font-size="15" fill="#e5a433" letter-spacing="2">${'★'.repeat(sc)}<tspan fill="var(--line)">${'★'.repeat(max-sc)}</tspan></text>`:''}
+   ${lab.map((t,j)=>`<text x="${x}" y="${y+(op?72:58)+j*17}" text-anchor="middle" font-size="13.5" font-weight="600" fill="${op?'var(--ink)':'var(--mut)'}">${esc(t)}</text>`).join('')}
+   ${n===cur?`<g class="here"><use href="#bibo" x="${x+22}" y="${y-62}" width="34" height="36"/></g>`:''}
+  </g></g>`}).join('');
+ return `<svg class="road" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="${l.c}" stroke-opacity=".35" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/>${st}</svg>`;
+}
+let lastW=0;
+function drawBoard(){const W=$('board').clientWidth;if(!W)return;lastW=W;
+ $('board').innerHTML=LANDS.map(l=>`<section class="land" data-c="${l.c}" data-name="${l.n} · ${l.city}" style="--lc:${l.c}"><svg class="scene" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[l.scene]}</svg>
+  <div class="lhead"><span class="tag" style="background:${l.c}">${l.n}</span><h2>${l.city}: ${l.t}</h2><p>${l.p}</p></div>${stationsSvg(l,W-2)}</section>`).join('')}
+new ResizeObserver(()=>{if(!$('home').classList.contains('hide')&&Math.abs($('board').clientWidth-lastW)>20)drawBoard()}).observe(document.body);
+
+function paintStatus(){if(!S.name)return;
+ const rows=LIVE?BOARD.map(r=>[r[0],r[0]===S.name?Math.max(r[1],total()):r[1],r[0]===S.name]).sort((a,b)=>b[1]-a[1]):SAMPLE.concat([[S.name,total(),1]]).sort((a,b)=>b[1]-a[1]);
+ const medal=i=>`<svg width="30" height="30" viewBox="0 0 60 60"><polygon points="${star8(30,30,28)}" fill="${['#e5a433','#a9b4b8','#c0532d'][i]||'var(--plaster)'}"/><text x="30" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="${i<3?'#fff':'var(--ink)'}">${i+1}</text></svg>`;
+ $('lb').innerHTML=rows.map((r,i)=>`<li class="${r[2]?'me':''}"><span class="rk">${medal(i)}</span><span class="n">${esc(r[0])}<span class="tchip" style="background:${TITLES[titleOf(r[1])][2]}">${TITLES[titleOf(r[1])][0]}</span></span><span class="s">${r[1]} ★</span></li>`).join('');
+ const T=total(),k=titleOf(T),nx=TITLES[k+1],pc=nx?Math.round((T-TITLES[k][1])/(nx[1]-TITLES[k][1])*100):100;
+ $('rank').innerHTML=`<div class="medal">${medalSvg(k,72)}<div><div class="note">لقبك الآن</div><h3>${TITLES[k][0]}</h3><div class="note">${TITLES[k][3]}</div></div></div>
+  <div class="bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div>
+  <div>${nx?`لديك <b>${T}</b> نجمة. باقي <b>${nx[1]-T}</b> لتصبح <b>«${nx[0]}»</b>.`:'وصلت إلى أعلى لقب!'}</div>
+  <p class="note" style="margin:8px 0 0">كل نجمة تربحها ترفعك في سُلّم الحِرفة. السُّلّم يكفي للسنة كلها (60 محطة):</p>
+  <ol class="ladder">${TITLES.map((t,j)=>j).reverse().map(j=>`<li class="${j===k?'now':j>k?'off':''}">${medalSvg(j,34)}<div><b>${TITLES[j][0]}</b><small>${TITLES[j][3]}${TITLES[j][4]?' · '+TITLES[j][4]:''}</small></div><span class="need2">${TITLES[j][1]} ★</span></li>`).join('')}</ol>`;
+ $('mymed').innerHTML=medalSvg(k,30);$('mytl').textContent=TITLES[k][0];$('mybar').style.width=pc+'%';
+ $('mybtn').setAttribute('aria-label',`لقبك ${TITLES[k][0]}، لديك ${T} نجمة`);
+ $('myrk').textContent='#'+(rows.findIndex(r=>r[2])+1);
+}
+/* the station the kid has reached: first open station with stars still to win (bonus not counted), else the last open one */
+function curStation(){for(let n=1;n<=S.open;n++){if(!L[n])continue;if(L[n].tasks.some((t,i)=>!t.bonus&&!S.stars[n+'-'+i]))return n}return Math.min(S.open,Object.keys(L).length)}
+function scrollToCur(n){const s=document.querySelector(`.stn[data-n="${n||curStation()}"]`);if(!s)return;
+ const r=s.getBoundingClientRect();scrollTo({top:Math.max(0,r.top+scrollY-innerHeight/2),behavior:'instant'})}
+document.querySelectorAll('.pop').forEach(p=>{const b=p.querySelector('button');
+ b.onclick=e=>{e.stopPropagation();const o=!p.classList.contains('open');document.querySelectorAll('.pop').forEach(q=>{q.classList.remove('open');q.querySelector('button').setAttribute('aria-expanded','false')});p.classList.toggle('open',o);p.classList.toggle('shut',!o);if(!o)b.blur();b.setAttribute('aria-expanded',o)};p.onmouseleave=()=>p.classList.remove('shut')});
+const shutPops=()=>document.querySelectorAll('.pop').forEach(q=>{q.classList.remove('open');if(q.contains(document.activeElement))document.activeElement.blur()});
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))shutPops()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shutPops()});
+
+/* colour follows the step on screen, blending smoothly from one step to the next */
+const hex=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),mixc=(a,b,t)=>'#'+hex(a).map((v,k)=>Math.round(v+(hex(b)[k]-v)*t).toString(16).padStart(2,'0')).join('');
+const setTint=c=>document.documentElement.style.setProperty('--tint',c);
+let tintRaf=0;
+function tintFromScroll(){tintRaf=0;if($('home').classList.contains('hide'))return;
+ const secs=[...document.querySelectorAll('.land')];if(!secs.length)return;const mid=innerHeight*.55;
+ let k=secs.findIndex(s=>s.getBoundingClientRect().bottom>mid);if(k<0)k=secs.length-1;
+ const r=secs[k].getBoundingClientRect(),c=secs[k].dataset.c,nx=secs[k+1];let col=c;
+ if(nx){const t=Math.min(1,Math.max(0,(mid-(r.bottom-220))/220));col=mixc(c,nx.dataset.c,t)}
+ const p=k>0?secs[k-1]:null;if(p&&r.top>mid-220){const t=Math.min(1,Math.max(0,(r.top-(mid-220))/220));col=mixc(c,p.dataset.c,t*.5)}
+ setTint(col);const ch=$('lvchip');ch.classList.remove('hide');ch.innerHTML=`<svg width="16" height="16" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,29)}" fill="${c}" stroke="#fff" stroke-width="3"/></svg> ${secs[k].dataset.name}`}
+addEventListener('scroll',()=>{if(!tintRaf)tintRaf=requestAnimationFrame(tintFromScroll)},{passive:true});
+function home(){
+ $('login').classList.add('hide');$('level').classList.add('hide');$('home').classList.remove('hide');
+ $('pmy').classList.remove('hide');$('plb').classList.remove('hide');$('who').classList.remove('hide');$('who').innerHTML=`<svg width="18" height="19" viewBox="0 0 60 64"><use href="#bibo"/></svg><span class="lbl"> ${esc(S.name)} ·</span> خروج`;cheer();
+ $('hello').innerHTML=`مرحبًا <b>${esc(S.name)}</b>! أنا حديدان. أريد أن أصبح <b>معلّمًا</b> مثل حِرفيي المغرب. ساعدني في كل محطة، وكل نجمة تقرّبني من اللقب. المحطات المفتوحة: <b>${S.open}</b>. أنت الآن عند المحطة <b>${curStation()}</b>.`;
+ drawBoard();
+ scrollToCur();tintFromScroll();
+}
+$('who').onclick=()=>{S.name='';S.token='';save();showLogin()};
+$('board').addEventListener('click',e=>{const s=e.target.closest('.stn');if(s)stationClick(+s.dataset.n)});
+$('board').addEventListener('keydown',e=>{const s=e.target.closest('.stn');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stationClick(+s.dataset.n)}});
+function stationClick(n){if(L[n]&&n<=S.open)return openLevel(n);
+ ov(`<h3>المحطة ${n} مقفلة</h3><p>${L[n]?'تُفتح بعد أن ننجزها في القسم.':'تحديات هذه المحطة قادمة في الأسابيع القادمة.'}</p><button class="b1" id="ovx">حسنًا</button>`);$('ovx').onclick=close}
+
+/* ---------- level view: one exercise per screen ---------- */
+const KIND={tap:['رسم تفاعلي','game'],sort:['لعبة','game'],quiz:['أسئلة',''],vr:['VEXcode VR','vr'],teach:['VEXcode VR + صورة','vr'],grid:['لعبة','game'],order:['لعبة','game'],sticks:['جهاز تحكم','game'],dial:['رسم تفاعلي','game'],ruler:['رسم تفاعلي','game'],poly:['رسم تفاعلي','game'],drive:['لعبة','game'],bump:['رسم تفاعلي','game'],sense:['رسم تفاعلي','game'],hand:['رسم تفاعلي','game'],color:['لعبة','game'],pusher:['محاكاة','game'],led:['لعبة','game']};
+const RS=(n,i)=>{S.resp=S.resp||{};return S.resp[n+'-'+i]||(S.resp[n+'-'+i]={})};
+let LV=null;
+const cd=s=>esc(s).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>').replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>');
+function learnHtml(n){const x=LEARN[n];if(!x)return '';
+ return `<section class="task learn hide" id="tL" role="tabpanel"><div class="th"><span class="kind">تذكير</span><h3>ما تعلّمناه في القسم</h3></div>
+  <div class="side"><ol class="lpts">${x.p.map((p,k)=>`<li><svg width="30" height="30" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="#13715b"/><text x="30" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${k+1}</text></svg><span>${cd(p)}</span></li>`).join('')}</ol>
+  <p class="note">اقرأ جيدًا: التمارين تستعمل هذه الأفكار. يمكنك الرجوع إلى هنا متى شئت من النجمة الأولى في الأعلى.</p></div>
+  <div class="play"><div class="louh"><span class="hole"></span><small>الفكرة المهمة</small><p>${cd(x.key)}</p></div>
+  <svg width="90" height="96" viewBox="0 0 60 64" aria-hidden="true"><use href="#bibo"/></svg></div></section>`}
+function openLevel(n){
+ const s=SESS[n-1],lv=L[n],land=LANDS.find(l=>n>=l.from&&n<=l.to),el=$('level');S.at=S.at||{};
+ $('home').classList.add('hide');el.classList.remove('hide');document.body.classList.add('inlevel');
+ $('backbtn').classList.remove('hide');$('lvchip').classList.remove('hide');
+ setTint(land.c);$('lvchip').innerHTML=`<svg width="16" height="16" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,29)}" fill="${land.c}" stroke="#fff" stroke-width="3"/></svg> ${land.n} · ${land.city}`;
+ el.innerHTML=`<div class="stage"><div class="lvbar">
+  <svg width="54" height="62" viewBox="0 0 54 62" aria-hidden="true" style="flex:none"><path d="${archPath(54,62)}" fill="${land.c}"/><text x="27" y="44" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${n}</text></svg>
+  <div class="lvt"><h2>${esc(s[2])} <span class="en">${esc(s[1])}</span></h2><div class="say1"><svg width="22" height="23" viewBox="0 0 60 64" aria-hidden="true"><use href="#bibo"/></svg> ${lv.say.replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</div></div>
+  ${VXN[n]?`<a class="vexl" href="${VXA}${encodeURIComponent(VXN[n][1])}.pdf" target="_blank" rel="noopener" title="الدرس الذي قمنا به في القسم، من موقع VEX"><b>درس VEX</b><small>«${VXN[n][0]}»</small></a>`:''}
+  <div class="dots" id="dots" role="tablist" aria-label="تمارين المحطة"></div></div>
+  ${learnHtml(n)}
+  ${lv.tasks.map((t,i)=>{const k=KIND[t.k],id=n+'-'+i;return `<section class="task ${t.bonus?'bonus':k[1]} ${t.k==='quiz'?'wide':''} hide" id="t${i}" role="tabpanel"><div class="th"><span class="kind">${t.bonus?'تحدي إضافي':k[0]}</span><h3>${t.t}</h3><span class="lives" id="lv${i}"></span><span class="got ${S.stars[id]?'':'no'}" id="g${i}" aria-label="نجمة">${S.stars[id]?'★':S.pend[id]?'⏳':'★'}</span></div>
+   <div class="side"><div class="need"><b>المطلوب:</b> ${t.need||''}</div>${t.tip?`<div class="tip"><b>تذكّر:</b> ${t.tip.replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</div>`:''}<div id="sx${i}"></div><div class="fb" id="f${i}"></div></div><div class="play" id="b${i}"></div></section>`}).join('')}
+  <div class="nav"><button class="b2" id="prev">→ <span class="lbl">التمرين </span>السابق</button><span id="pos" class="note"></span><button class="b1" id="next">التمرين التالي ←</button></div></div>`;
+ LV={n,cur:S.at[n]==null?(LEARN[n]?-1:0):Math.min(S.at[n],lv.tasks.length-1)};
+ lv.tasks.forEach((t,i)=>{INIT[t.k](n,i,t);paintLives(n,i,t);if(RS(n,i).lost&&!S.stars[n+'-'+i])lostView(n,i,t)});
+ $('prev').onclick=()=>show(LV.cur-1);$('next').onclick=()=>LV.cur>=lv.tasks.length-1?goHome():show(LV.cur+1);
+ $('dots').onclick=e=>{const d=e.target.closest('[data-i]');if(d)show(+d.dataset.i)};
+ show(LV.cur);scrollTo(0,0);
+}
+function paintDots(){if(!LV)return;const n=LV.n,T=L[n].tasks;
+ $('dots').innerHTML=(LEARN[n]?`<button class="dot ${LV.cur===-1?'on':''}" data-i="-1" role="tab" aria-selected="${LV.cur===-1}" aria-label="ما تعلّمناه"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="${LV.cur===-1?'var(--card)':'#13715b'}" stroke="${LV.cur===-1?'#c0532d':'#0d5745'}" stroke-width="${LV.cur===-1?4:2}"/><path d="M19 21h9q2 0 2 2v17q0-2-2-2h-9zM41 21h-9q-2 0-2 2v17q0-2 2-2h9z" fill="${LV.cur===-1?'#13715b':'#fff'}"/></svg></button>`:'')+T.map((t,i)=>{const got=S.stars[n+'-'+i],on=i===LV.cur;return `<button class="dot ${on?'on':''}" data-i="${i}" role="tab" aria-selected="${on}" aria-label="التمرين ${i+1}${got?' (ربحت نجمته)':''}"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="${got?'#e5a433':on?'var(--card)':'var(--plaster)'}" stroke="${on?'#c0532d':got?'#a8730f':'var(--line)'}" stroke-width="${on?4:2}"/><text x="30" y="38" text-anchor="middle" font-size="21" font-weight="800" fill="${got?'#fff':'var(--ink)'}">${got?'★':i+1}</text></svg></button>`}).join('')}
+function show(k){const T=L[LV.n].tasks,lo=LEARN[LV.n]?-1:0;if(k<lo||k>=T.length)return;LV.cur=k;S.at[LV.n]=k;save();
+ T.forEach((_,i)=>$('t'+i).classList.toggle('hide',i!==k));if($('tL'))$('tL').classList.toggle('hide',k!==-1);
+ $('pos').textContent=k<0?'تذكير قبل التمارين':`التمرين ${k+1} من ${T.length}`;$('prev').disabled=k===lo;
+ $('next').innerHTML=k<0?'ابدأ <span class="lbl">التمارين </span>←':k===T.length-1?'إنهاء<span class="lbl">: رجوع إلى الخريطة</span> ←':'<span class="lbl">التمرين </span>التالي ←';paintDots();
+ if(!RM)$(k<0?'tL':'t'+k).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250})}
+function goHome(){const back=LV&&LV.n;LV=null;if(LIVE&&S.token&&Date.now()-lastSync>60000)call('sync').then(d=>{if(d.ok){applySnap(d);cheer();if(!$('home').classList.contains('hide'))drawBoard()}}).catch(()=>{});document.body.classList.remove('inlevel');$('backbtn').classList.add('hide');$('lvchip').classList.add('hide');home();scrollToCur(back)}
+$('backbtn').onclick=goHome;
+
+const win=(n,i,msg)=>{const had=S.stars[n+'-'+i];award(n,i);const g=$('g'+i);g.textContent='★';g.classList.remove('no');paintDots();if(!had){flyStar(g);bibo(true,pick(['نجمة جديدة!','تبارك الله! نجمة!','واو! ربحت نجمة!']))}return `<span class="fb ok">${msg||'أحسنت! ربحت نجمة.'}</span>`};
+const fb=(i,h,quiet)=>{const f=$('f'+i);f.innerHTML=h;if(quiet||typeof h!=='string')return;if(h.includes('fb bad')){shake(f);bibo(false)}else if(h.includes('fb ok')&&!h.includes('ربحت')){pop(f.firstChild);bibo(true)}};
+/* mistakes allowed per round, before the star is lost for this round */
+const LIM={quiz:1,bump:0,dial:1,ruler:1,sticks:2,tap:1,sort:2,sense:2,hand:2};
+const limOf=t=>t.lim!=null?t.lim:LIM[t.k];
+const lantern=on=>`<svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><path d="M7 2h6l1 3H6z" fill="${on?'#a8730f':'var(--line)'}"/><path d="M4 6h12l2 12H2z" fill="${on?'#e5a433':'var(--plaster)'}" stroke="${on?'#a8730f':'var(--line)'}"/><path d="M8 9h4v7H8z" fill="${on?'#fff3c4':'var(--card)'}"/><path d="M3 19h14l-2 4H5z" fill="${on?'#a8730f':'var(--line)'}"/></svg>`;
+function paintLives(n,i,t){const el=$('lv'+i);if(!el)return;const lim=limOf(t);if(lim==null||S.stars[n+'-'+i]){el.innerHTML='';return}
+ const left=Math.max(0,lim-(RS(n,i).miss||0));
+ el.innerHTML=lim?`${Array.from({length:lim},(_,k)=>lantern(k<left)).join('')}<span>${lim===1?'خطأ واحد مسموح':'خطآن مسموحان'}</span>`:'<span>بدون خطأ</span>';
+ el.title='إذا تجاوزت الأخطاء المسموحة، تعيد الجولة لتربح النجمة'}
+function miss(n,i,t,msg){const r=RS(n,i),lim=limOf(t);
+ if(S.stars[n+'-'+i]||lim==null){fb(i,bad(msg));return false}
+ r.miss=(r.miss||0)+1;save();paintLives(n,i,t);
+ if(r.miss>lim){r.lost=1;save();lostView(n,i,t);return true}
+ fb(i,bad(msg+' <small>(بقي لك '+(lim-r.miss===0?'صفر أخطاء':'خطأ واحد')+')</small>'));return false}
+function lostView(n,i,t){$('b'+i).classList.add('lost');$('sx'+i).classList.add('lost');
+ fb(i,`<div class="lostbox"><b>انتهت هذه الجولة.</b> أخطأت أكثر من المسموح، فلن تربح النجمة هذه المرة. راجع «ما تعلّمناه» ثم أعد بهدوء${t.k==="quiz"?": ترتيب الأجوبة يتغير":""}.<div class="row"><button class="b1" id="re${i}">أعد المحاولة</button><button class="b3" id="rl${i}">ما تعلّمناه</button></div></div>`);
+ shake($('f'+i));bibo(false,'لا بأس، نتعلم من الخطأ!');
+ $('re'+i).onclick=()=>retryTask(n,i,t);$('rl'+i).onclick=()=>show(-1)}
+function retryTask(n,i,t){delete S.resp[n+'-'+i];save();const b=$('b'+i);b.className='play';b.innerHTML='';$('sx'+i).className='';$('sx'+i).innerHTML='';fb(i,'',1);INIT[t.k](n,i,t);paintLives(n,i,t)}
+const bad=t=>`<span class="fb bad">${t}</span>`,good=t=>`<span class="fb ok">${t}</span>`;
+const doneMsg=(n,i)=>{if(S.stars[n+'-'+i])fb(i,good('أنجزت هذا التمرين وربحت نجمته. يمكنك اللعب مرة أخرى.'),1)};
+const SX=(i,h)=>{$('sx'+i).innerHTML=h};
+const INIT={};
+
+/* quiz: a wrong answer turns red; once the right one is picked the question locks. Answers are remembered */
+INIT.quiz=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.ok=r.ok||{};r.bad=r.bad||{};if(!r.ord){r.ord=t.qs.map(q=>q.o.map((_,k)=>k).sort(()=>.5-Math.random()));save()}
+ b.classList.add('ptop');
+ b.innerHTML=t.qs.map((q,j)=>`<div class="qq"><p><b>${j+1}.</b> ${esc(q.q).replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</p><div class="opts" id="o${i}_${j}">${r.ord[j].map(k=>[q.o[k],k]).map(([o,k])=>`<button data-j="${j}" data-k="${k}">${esc(o).replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</button>`).join('')}</div></div>`).join('');
+ const paint=j=>{const box=$('o'+i+'_'+j),ok=r.ok[j],bd=r.bad[j]||[];box.classList.toggle('done',ok!=null);
+  box.querySelectorAll('button').forEach(x=>{const k=+x.dataset.k;x.classList.toggle('ok',ok===k);x.classList.toggle('bad',bd.includes(k));x.disabled=ok!=null?ok!==k:bd.includes(k)})};
+ t.qs.forEach((_,j)=>paint(j));doneMsg(n,i);
+ b.onclick=e=>{const x=e.target.closest('button');if(!x||x.disabled)return;const j=+x.dataset.j,k=+x.dataset.k,q=t.qs[j];if(r.ok[j]!=null)return;
+  if(k===q.a){r.ok[j]=k;save();paint(j);pop(x);fb(i,t.qs.every((_,m)=>r.ok[m]!=null)?win(n,i):good('صحيح! أكمل.'))}
+  else{(r.bad[j]=r.bad[j]||[]).push(k);save();paint(j);shake(x);miss(n,i,t,'ليس هذا. فكّر مرة أخرى!')}}};
+
+/* VR missions: instructions on the side, the playground map and the X/Y check on the main side */
+const vrHead=(t,nc)=>`<p class="m0">الملعب: <b dir="ltr">${t.pg}</b> · افتح <a href="${VR}" target="_blank" rel="noopener">vr.vex.com</a></p><ol class="steps">${t.steps.map(s=>`<li>${esc(s).replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</li>`).join('')}</ol>${!nc&&t.code&&t.code.length?`<div class="blocks">${t.code.join('')}</div>`:''}`;
+INIT.vr=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.v=r.v||[];
+ const start=t.pg==='Art Canvas'?[0,0]:[-900,-900],own=!(t.code&&t.code.length),target=own?t.ask.reduce((o,a)=>(o[a[0]]=a[1],o),{X:null,Y:null}):null;
+ SX(i,vrHead(t,1));
+ b.innerHTML=`<div class="vrrow">${own?'':`<div class="blocks"><span class="note" style="direction:rtl">البرنامج:</span>${t.code.join('')}</div>`}<svg class="big" viewBox="-1150 -1150 2300 2300" width="330" id="m${i}" aria-label="خريطة الملعب"></svg></div>
+  <div class="proof">${t.ask.map((a,j)=>`<label>${a[0]} (مم)<input id="p${i}${j}" inputmode="numeric" placeholder="0" value="${esc(r.v[j]??'')}"></label>`).join('')}<button class="b1" id="c${i}">تحقق</button></div>
+  <p class="note m0">زر <b>Dashboard</b> في نافذة VR يعرض X و Y بالمليمتر.</p>`;
+ const draw=(px,py)=>{let h=`<rect x="-1000" y="-1000" width="2000" height="2000" fill="var(--plaster)" stroke="var(--line)" stroke-width="12"/>`;
+  for(let v=-800;v<=800;v+=200)h+=`<line x1="${v}" x2="${v}" y1="-1000" y2="1000" stroke="var(--line)" stroke-width="5"/><line y1="${v}" y2="${v}" x1="-1000" x2="1000" stroke="var(--line)" stroke-width="5"/>`;
+  h+=`<text x="0" y="1120" text-anchor="middle" font-size="90" fill="var(--mut)">X →</text><text x="-1100" y="0" text-anchor="middle" font-size="90" fill="var(--mut)" transform="rotate(-90 -1100 0)">Y →</text>`;
+  h+=`<g transform="translate(${start[0]} ${-start[1]})"><rect x="-70" y="-70" width="140" height="140" rx="35" fill="#1f6f86"/><path d="M-35 -15l35-45 35 45z" fill="#fff"/></g><text x="${start[0]}" y="${-start[1]+150}" text-anchor="middle" font-size="80" fill="var(--ink)">البداية</text>`;
+  if(target)h+=`<g transform="translate(${target.X??0} ${-(target.Y??0)})"><path d="M-10 0V-200l130 50-130 50" fill="#cc3b30" stroke="#cc3b30" stroke-width="16"/><circle r="30" fill="#cc3b30"/></g>`;
+  if(px!=null&&!isNaN(px)&&!isNaN(py))h+=`<circle cx="${Math.max(-1000,Math.min(1000,px))}" cy="${-Math.max(-1000,Math.min(1000,py))}" r="60" fill="#e5a433" stroke="#fff" stroke-width="16"/>`;
+  $('m'+i).innerHTML=h};
+ const val=j=>parseFloat(($('p'+i+j).value||'').replace(',','.'));
+ const cur=()=>{const o={};t.ask.forEach((a,j)=>o[a[0]]=val(j));return o};
+ const redraw=()=>{const o=cur();draw(o.X??start[0],o.Y??start[1])};redraw();doneMsg(n,i);
+ t.ask.forEach((_,j)=>$('p'+i+j).oninput=()=>{r.v[j]=$('p'+i+j).value;save();redraw()});
+ $('c'+i).onclick=()=>{const ok=t.ask.every((a,j)=>Math.abs(val(j)-a[1])<=30);redraw();
+  fb(i,ok?win(n,i,'الموقع صحيح! ربحت نجمة.'):bad('ليس الموقع المطلوب. النقطة الصفراء هي ما كتبته. راجع برنامجك وشغّله مرة أخرى.'))}};
+
+/* VR with a screenshot the teacher approves */
+INIT.teach=(n,i,t)=>{const b=$('b'+i),id=n+'-'+i;
+ const st=()=>S.stars[id]?good('وافق المعلم. ربحت نجمة!'):S.pend[id]?'<span class="fb">وصلت الصورة. ننتظر موافقة المعلم.</span>':'';
+ SX(i,vrHead(t,1));
+ b.innerHTML=`<div class="vrrow">${t.code&&t.code.length?`<div class="blocks"><span class="note" style="direction:rtl">البرنامج:</span>${t.code.join('')}</div>`:''}<div class="tcol"><div class="shot"><b>صورة الشاشة يجب أن تُظهر:</b><ul><li>${t.shot||'الملعب، والروبوت <b>عند مخرج المتاهة</b>.'}</li><li><b>كتل برنامجك</b> كاملة على يسار الشاشة.</li></ul><b>كيف آخذها؟</b> في Windows اضغط معًا <bdi dir="ltr" class="code">Windows + Shift + S</bdi> ثم حدّد نافذة VEXcode VR واحفظ الصورة. في Mac اضغط <bdi dir="ltr" class="code">Cmd + Shift + 4</bdi>. صوّر الشاشة فقط، بدون صور أشخاص.</div>
+  <label class="drop" for="u${i}"><b>اختر صورة الشاشة من حاسوبك</b><br><span class="note">ملف صورة (PNG أو JPG)</span><input type="file" accept="image/*" id="u${i}" class="hide"><span id="pv${i}">${typeof S.pend[id]==='string'?`<img src="${S.pend[id]}" alt="الصورة التي أرسلتها">`:''}</span></label>
+  <button class="b1" id="c${i}" disabled>أرسل للمعلم</button></div></div>`;
+ fb(i,st(),1);let img='';
+ $('u'+i).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1280/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7);$('pv'+i).innerHTML=`<img src="${img}" alt="معاينة الصورة">`;$('c'+i).disabled=!!S.stars[id]};im.src=rd.result};rd.readAsDataURL(f)};
+ $('c'+i).onclick=async()=>{$('c'+i).disabled=true;
+  if(LIVE){fb(i,'<span class="fb">نرسل الصورة...</span>',1);try{const d=await call('shot',{id,img});if(!d.ok)throw 0;applySnap(d)}catch(err){$('c'+i).disabled=false;fb(i,bad('لم تُرسل الصورة. تحقق من الإنترنت وحاول مرة أخرى.'));return}}
+  S.pend[id]=img||1;save();$('g'+i).textContent='⏳';fb(i,st(),1);bibo(true,'أرسلتها! ننتظر المعلم.')}};
+
+/* sort the parts into souk baskets */
+INIT.sort=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.done=r.done||[];
+ const P=[['beam','عارضة','s'],['pin','دبوس','s'],['corner','زاوية','s'],['wheel','عجلة','m'],['gear','ترس','m'],['shaft','محور','m'],['brain','الدماغ','e'],['motor','محرك','e'],['ctrl','جهاز التحكم','e']].sort(()=>.5-Math.random());
+ const BK=[['s','الهيكل','#c0532d'],['m','الحركة','#1f4fa3'],['e','الإلكترونيات','#13715b']];
+ const ICON={beam:'<rect x="6" y="22" width="48" height="14" rx="6" fill="#8fa3ab"/>'+[12,22,32,42].map(x=>`<circle cx="${x+3}" cy="29" r="3" fill="#fff"/>`).join(''),
+  pin:'<rect x="14" y="26" width="32" height="8" rx="4" fill="#1d1d1d"/><rect x="26" y="22" width="8" height="16" rx="2" fill="#1d1d1d"/>',
+  corner:'<path d="M14 14h12v20h20v12H14z" fill="#8fa3ab"/>',
+  wheel:'<circle cx="30" cy="30" r="20" fill="#22302d"/><circle cx="30" cy="30" r="9" fill="#e5a433"/>',
+  gear:`<polygon points="${star8(30,30,22)}" fill="#7a8a90"/><circle cx="30" cy="30" r="12" fill="#a9b4b8"/><rect x="27" y="27" width="6" height="6" fill="#22302d"/>`,
+  shaft:'<rect x="8" y="27" width="44" height="6" rx="1" fill="#3f4a4f"/>',
+  brain:'<rect x="10" y="12" width="40" height="36" rx="6" fill="#1f6f86"/><rect x="16" y="18" width="28" height="14" rx="3" fill="#bfe9ef"/><circle cx="30" cy="40" r="4" fill="#2f9e5b"/>',
+  motor:'<rect x="14" y="14" width="32" height="32" rx="6" fill="#3b4b52"/><circle cx="30" cy="30" r="7" fill="#e5a433"/>',
+  ctrl:'<rect x="6" y="18" width="48" height="26" rx="13" fill="#3b4b52"/><circle cx="18" cy="31" r="6" fill="#1c2326"/><circle cx="42" cy="31" r="6" fill="#1c2326"/>'};
+ let sel=null;const cnt=c=>r.done.filter(p=>P.find(q=>q[0]===p)[2]===c).length;
+ b.innerHTML=`<div class="parts" id="pp${i}">${P.filter(p=>!r.done.includes(p[0])).map(p=>`<button class="b2" data-p="${p[0]}" data-c="${p[2]}"><svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true">${ICON[p[0]]}</svg>${p[1]}</button>`).join('')}</div>
+ <svg class="big" viewBox="0 0 600 170" width="560" id="bk${i}">${BK.map((k,j)=>`<g data-b="${k[0]}" style="cursor:pointer"><path d="M${30+j*190} 60h160l-18 100h-124z" fill="${k[2]}"/>${[0,1,2,3].map(q=>`<path d="M${36+j*190} ${78+q*20}h148" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>`).join('')}<path d="M${60+j*190} 60q50-55 100 0" stroke="${k[2]}" stroke-width="7" fill="none"/><text x="${110+j*190}" y="125" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${k[1]}</text><text id="bc${i}${k[0]}" x="${110+j*190}" y="150" text-anchor="middle" font-size="16" fill="#fff">${cnt(k[0])} / 3</text></g>`).join('')}</svg>`;
+ doneMsg(n,i);
+ $('pp'+i).onclick=e=>{const x=e.target.closest('button');if(!x)return;$('pp'+i).querySelectorAll('button').forEach(y=>y.classList.remove('pick'));x.classList.add('pick');sel=x};
+ $('bk'+i).onclick=e=>{const g=e.target.closest('[data-b]');if(!g)return;if(!sel){fb(i,bad('اختر قطعة أولًا، ثم السلة.'));return}
+  if(sel.dataset.c!==g.dataset.b){miss(n,i,t,'ليست هذه السلة. هل القطعة تبني، أم تحرّك، أم تعمل بالكهرباء؟');return}
+  r.done.push(sel.dataset.p);save();$('bc'+i+g.dataset.b).textContent=cnt(g.dataset.b)+' / 3';sel.remove();sel=null;
+  fb(i,r.done.length<P.length?good('صحيح!'):win(n,i,'السوق مرتب! ربحت نجمة.'))}};
+
+/* tap the parts of the BaseBot */
+INIT.tap=(n,i,t)=>{const b=$('b'+i),r=RS(n,i),want=[['brain','الدماغ (Brain)'],['motor','المحرّكين (Motors): الاثنين'],['wheel','عجلة (Wheel)'],['ctrl','جهاز التحكم (Controller)']];r.w=r.w||0;r.mot=r.mot||[];
+ b.innerHTML=`<svg class="big" viewBox="0 0 420 260" width="440">
+ <rect x="70" y="40" width="200" height="180" rx="18" fill="#c9d3d6"/>
+ ${[[48,52],[48,170],[272,52],[272,170]].map(p=>`<rect data-p="wheel" x="${p[0]}" y="${p[1]}" width="26" height="46" rx="10" fill="#2a2f33"/>`).join('')}
+ <g data-p="motor" data-m="1"><rect x="80" y="160" width="46" height="46" rx="8" fill="#3b4b52"/><circle cx="103" cy="183" r="9" fill="#e5a433"/></g>
+ <g data-p="motor" data-m="2"><rect x="214" y="160" width="46" height="46" rx="8" fill="#3b4b52"/><circle cx="237" cy="183" r="9" fill="#e5a433"/></g>
+ <g data-p="brain"><rect x="110" y="62" width="120" height="88" rx="12" fill="#1f6f86"/><rect x="126" y="74" width="88" height="40" rx="6" fill="#bfe9ef"/><circle cx="170" cy="132" r="9" fill="#2f9e5b"/></g>
+ <g data-p="ctrl"><rect x="310" y="96" width="100" height="62" rx="26" fill="#3b4b52"/><circle cx="334" cy="127" r="11" fill="#1c2326"/><circle cx="386" cy="127" r="11" fill="#1c2326"/></g></svg>`;
+ const svg=b.querySelector('svg'),glow=g=>g.style.filter='drop-shadow(0 0 7px #e5a433)';
+ const q=()=>SX(i,`<p class="big1">${r.w<want.length?`اضغط على: <b>${want[r.w][1]}</b>`:'وجدت كل الأجزاء!'}</p><ol class="checks">${want.map((x,j)=>`<li class="${j<r.w?'ok':''}">${x[1]}</li>`).join('')}</ol>`);
+ want.slice(0,r.w).forEach(x=>svg.querySelectorAll(`[data-p="${x[0]}"]`).forEach(x[0]==='wheel'?g=>{}:glow));r.mot.forEach(m=>glow(svg.querySelector(`[data-m="${m}"]`)));q();doneMsg(n,i);
+ svg.onclick=e=>{if(r.w>=want.length)return;const g=e.target.closest('[data-p]');if(!g)return;
+  if(g.dataset.p!==want[r.w][0]){miss(n,i,t,'لا، هذا جزء آخر. حاول مرة أخرى.');return}
+  glow(g);if(g.dataset.p==='motor'){if(!r.mot.includes(g.dataset.m))r.mot.push(g.dataset.m);save();if(r.mot.length<2){fb(i,good('واحد! أين الثاني؟'));return}}
+  r.w++;save();q();fb(i,r.w>=want.length?win(n,i):good('صحيح!'))}};
+
+/* grid world engine, used by grid + order */
+const DX=[0,1,0,-1],DY=[-1,0,1,0];
+function gridWorld(p,svg,theme){const C=48,walls=new Set(p.walls.map(w=>w+''));
+ return {draw(x,y,d,seen){let h='';for(let r=0;r<p.h;r++)for(let c=0;c<p.w;c++){const w=walls.has(c+','+r);
+   h+=`<rect x="${c*C+1}" y="${r*C+1}" width="${C-2}" height="${C-2}" rx="6" fill="${w?'#e9dcc2':'#d9b98a'}"/>`;
+   if(w)h+=`<rect x="${c*C+8}" y="${r*C+12}" width="${C-16}" height="${C-18}" fill="#f6efe2" stroke="#c9b48c"/><path d="M${c*C+19} ${r*C+C-6}v-10a5 5 0 0 1 10 0v10z" fill="#1f4fa3"/>`}
+  (p.cps||[]).forEach(q=>{const x0=q[0]*C+C/2,y0=q[1]*C+C/2,g=seen&&seen.has(q+'');if(theme==='cubes'){h+=g?`<g fill="#e5a433" stroke="#a8730f" stroke-width="1.5" opacity=".8"><rect x="${x0-18}" y="${y0+4}" width="12" height="12" rx="2" transform="rotate(-20 ${x0-12} ${y0+10})"/><rect x="${x0-4}" y="${y0+6}" width="12" height="12" rx="2"/><rect x="${x0+8}" y="${y0-2}" width="12" height="12" rx="2" transform="rotate(30 ${x0+14} ${y0+4})"/></g>`:`<g fill="#e5a433" stroke="#a8730f" stroke-width="1.5"><rect x="${x0-7}" y="${y0+4}" width="14" height="14" rx="2"/><rect x="${x0-7}" y="${y0-10}" width="14" height="14" rx="2"/><rect x="${x0-7}" y="${y0-24}" width="14" height="14" rx="2"/></g>`;return}h+=`<path d="M${x0-9} ${y0-8}h18l-3 18h-12z" fill="${g?'#1f8a4c':'#e5a433'}" stroke="#fff" stroke-width="2"/><path d="M${x0-4} ${y0-12}q4-6 8 0" stroke="#13715b" stroke-width="3" fill="none"/>`});
+  const gx=p.g[0]*C,gy=p.g[1]*C;
+  h+=theme==='bread'?`<rect x="${gx+6}" y="${gy+14}" width="36" height="28" rx="4" fill="#c0532d"/><path d="M${gx+14} ${gy+42}v-12a10 10 0 0 1 20 0v12z" fill="#2b2118"/><circle cx="${gx+24}" cy="${gy+33}" r="4" fill="#ff8a3d"/>`
+   :`<path d="M${gx+8} ${gy+44}V${gy+20}A16 16 0 1 1 ${gx+40} ${gy+20}V${gy+44}z" fill="#13715b"/><path d="M${gx+15} ${gy+44}V${gy+22}A9 9 0 1 1 ${gx+33} ${gy+22}V${gy+44}z" fill="#2b2118"/>`;
+  h+=`<g transform="translate(${x*C+C/2} ${y*C+C/2}) rotate(${d*90})"><rect x="-15" y="-15" width="30" height="30" rx="9" fill="#1f6f86"/><path d="M-8 -5l8 -10 8 10z" fill="#fff"/><path d="M-6 -15l2-7h8l2 7z" fill="#b3261e"/></g>`;
+  svg.innerHTML=h},
+ async run(prog,step){let x=p.s[0],y=p.s[1],d=p.s[2],seen=new Set();this.draw(x,y,d,seen);await sleep(250);
+  for(let k=0;k<prog.length;k++){const c=prog[k];
+   if(c==='F'){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=p.w||ny>=p.h||walls.has(nx+','+ny)){step(k);return{crash:k}}x=nx;y=ny;if((p.cps||[]).some(q=>q[0]===x&&q[1]===y))seen.add(x+','+y)}
+   else d=(d+(c==='R'?1:3))%4;
+   step(k);this.draw(x,y,d,seen);await sleep(300)}
+  return{at:x===p.g[0]&&y===p.g[1],all:(p.cps||[]).every(q=>seen.has(q+''))}}};}
+const CN={F:'forward',L:'turn left',R:'turn right'};
+INIT.grid=(n,i,t)=>{const p=PZ[t.pz],b=$('b'+i),C=48,r=RS(n,i);r.prog=r.prog||[];r.tries=r.tries||0;let busy=false;
+ SX(i,`<p class="m0"><b>برنامجك:</b> ${p.tries?`<span class="note">(المحاولات: <b id="tr${i}">${r.tries}</b> من ${p.tries})</span>`:''}</p><div class="prog" id="pr${i}"></div>`);
+ b.innerHTML=`<svg class="big" viewBox="0 0 ${p.w*C} ${p.h*C}" width="${Math.min(p.w*C,400)}" id="s${i}"></svg>
+ <div class="row cmd" id="cb${i}"><button class="b2" data-c="F">↑ تقدّم</button><button class="b2" data-c="L">↶ يسار</button><button class="b2" data-c="R">↷ يمين</button><button class="b3" data-c="U">تراجع</button><button class="b3" data-c="X">مسح</button><button class="b1" data-c="G">شغّل</button></div>`;
+ const G=gridWorld(p,$('s'+i),t.theme);
+ const showP=k=>{$('pr'+i).innerHTML=r.prog.map((c,j)=>`<span class="${j===k?'now':''}">${CN[c]}</span>`).join('')||'<span class="empty">اضغط على الأوامر لتبني البرنامج</span>';if(p.tries)$('tr'+i).textContent=r.tries};
+ G.draw(p.s[0],p.s[1],p.s[2]);showP();doneMsg(n,i);
+ $('cb'+i).onclick=async e=>{const c=e.target.closest('button')?.dataset.c;if(!c||busy)return;
+  if(c==='U')r.prog.pop();else if(c==='X'){r.prog=[];r.tries=0;fb(i,'',1)}else if(c!=='G')r.prog.push(c);
+  if(c!=='G'){save();showP();G.draw(p.s[0],p.s[1],p.s[2]);return}
+  if(p.tries&&r.tries>=p.tries){fb(i,bad('انتهت المحاولات. اضغط «مسح» لتبدأ التحدي من جديد.'));return}
+  busy=true;r.tries++;save();showP();const res=await G.run(r.prog,showP);busy=false;
+  const lim=p.par||0,ok=res.at&&res.all&&(!lim||r.prog.length<=lim);
+  fb(i,ok?win(n,i,`وصلت! عدد الأوامر: ${r.prog.length}. ربحت نجمة.`):bad(res.crash!=null?'بوم! اصطدمت بجدار. غيّر الأمر الملوّن.':!res.at?'لم تصل بعد. أضف أوامر أو غيّرها.':!res.all?(t.theme==='cubes'?'بقي برج لم تهدمه.':'نسيت كأسًا.'):`وصلت، لكن عدد الأوامر ${r.prog.length}. حاول بـ ${lim} أو أقل.`))}};
+
+/* put the jumbled program blocks in order */
+INIT.order=(n,i,t)=>{const p=PZ[t.pz],b=$('b'+i),C=48,r=RS(n,i);r.seq=r.seq||[];let busy=false;
+ if(!r.pool)r.pool=t.chunks.map((_,k)=>k).sort(()=>.5-Math.random());
+ SX(i,`<p class="m0"><b>برنامجك:</b></p><div class="prog" id="pr${i}"></div><p class="m0"><b>الكتل المخلوطة:</b> اضغط عليها بالترتيب.</p><div class="chunks" id="ch${i}"></div><button class="b3" id="u${i}">تراجع</button>`);
+ b.innerHTML=`<svg class="big" viewBox="0 0 ${p.w*C} ${p.h*C}" width="${Math.min(p.w*C,380)}" id="s${i}"></svg><button class="b1" id="c${i}">شغّل</button>`;
+ const G=gridWorld(p,$('s'+i),'gate');G.draw(p.s[0],p.s[1],p.s[2]);
+ const render=k=>{$('ch'+i).innerHTML=r.pool.filter(o=>!r.seq.includes(o)).map(o=>`<button data-k="${o}">${t.chunks[o][0]}</button>`).join('')||'<span class="note">استعملت كل الكتل. اضغط «شغّل».</span>';
+  $('pr'+i).innerHTML=r.seq.map((o,j)=>`<span class="${j===k?'now':''}">${t.chunks[o][0]}</span>`).join('')||'<span class="empty">فارغ</span>'};render();doneMsg(n,i);
+ $('ch'+i).onclick=e=>{const x=e.target.closest('button');if(!x||busy)return;r.seq.push(+x.dataset.k);save();render();G.draw(p.s[0],p.s[1],p.s[2])};
+ $('u'+i).onclick=()=>{if(!busy){r.seq.pop();save();render()}};
+ $('c'+i).onclick=async()=>{if(busy)return;busy=true;const flat=[],own=[];r.seq.forEach((o,j)=>[...t.chunks[o][1]].forEach(ch=>{flat.push(ch);own.push(j)}));
+  const res=await G.run(flat,k=>render(own[k]));busy=false;
+  fb(i,res.at&&r.seq.length===t.chunks.length?win(n,i,'خرج حديدان! البرنامج مرتب. ربحت نجمة.'):bad(res.crash!=null?'بوم! الكتلة الملوّنة في المكان الخطأ.':r.seq.length<t.chunks.length?'استعمل كل الكتل.':'لم يصل إلى الباب.'))}};
+
+/* tank sticks */
+INIT.sticks=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.g=r.g||0;let Ls=0,Rs=0;const nm=v=>v>0?'أمام':v<0?'خلف':'وسط';
+ const q=()=>SX(i,`<p class="big1">${r.g<t.goals.length?`الحركة ${r.g+1} من ${t.goals.length}: <b>${t.goals[r.g][1]}</b>`:'أتقنت كل الحركات!'}</p><ol class="checks">${t.goals.map((x,j)=>`<li class="${j<r.g?'ok':''}">${x[1]}</li>`).join('')}</ol>`);
+ b.innerHTML=`<div class="row" style="justify-content:center;gap:22px">
+ <div class="stick" data-s="L"><b>اليسرى</b>${[1,0,-1].map(v=>`<button data-v="${v}">${nm(v)}</button>`).join('')}</div>
+ <svg viewBox="-70 -70 140 140" width="200" class="big" aria-hidden="true"><polygon points="${star8(0,0,66)}" fill="var(--plaster)"/><g id="rb${i}"><rect x="-22" y="-26" width="44" height="52" rx="10" fill="#1f6f86"/><rect x="-30" y="-20" width="8" height="40" rx="3" fill="#22302d"/><rect x="22" y="-20" width="8" height="40" rx="3" fill="#22302d"/><path d="M-9 -8l9-11 9 11z" fill="#fff"/><path d="M-7 -26l2-8h10l2 8z" fill="#b3261e"/></g></svg>
+ <div class="stick" data-s="R"><b>اليمنى</b>${[1,0,-1].map(v=>`<button data-v="${v}">${nm(v)}</button>`).join('')}</div></div>
+ <button class="b1" id="c${i}">جرّب</button>`;
+ q();doneMsg(n,i);
+ const mark=()=>b.querySelectorAll('.stick').forEach(s=>s.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===(s.dataset.s==='L'?Ls:Rs))));mark();
+ b.querySelectorAll('.stick').forEach(s=>s.onclick=e=>{const x=e.target.closest('button');if(!x)return;if(s.dataset.s==='L')Ls=+x.dataset.v;else Rs=+x.dataset.v;mark()});
+ const what=()=>Ls===1&&Rs===1?'f':Ls===-1&&Rs===-1?'b':Ls===-1&&Rs===1?'sl':Ls===1&&Rs===-1?'sr':Ls===1&&Rs===0?'cr':Ls===0&&Rs===1?'cl':Ls===0&&Rs===0?'stop':'other';
+ const MOV={f:'translate(0px,-30px)',b:'translate(0px,30px)',sl:'rotate(-180deg)',sr:'rotate(180deg)',cr:'translate(22px,-22px) rotate(90deg)',cl:'translate(-22px,-22px) rotate(-90deg)',stop:'none',other:'translate(0px,10px) rotate(-90deg)'};
+ const SAY={f:'تقدمتُ!',b:'رجعتُ إلى الخلف.',sl:'درتُ في مكاني نحو اليسار.',sr:'درتُ في مكاني نحو اليمين.',cr:'انعطفتُ نحو اليمين وأنا أتقدم.',cl:'انعطفتُ نحو اليسار وأنا أتقدم.',stop:'لم أتحرك!',other:'تحركتُ بشكل غريب.'};
+ $('c'+i).onclick=()=>{const w=what(),rb=$('rb'+i);rb.style.transition='none';rb.style.transform='none';rb.style.transformOrigin='0 0';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{rb.style.transition='transform 1s ease';rb.style.transform=MOV[w]}));setTimeout(()=>{rb.style.transition='none';rb.style.transform='none'},1600);
+  if(r.g<t.goals.length&&w===t.goals[r.g][0]){r.g++;save();q();fb(i,r.g>=t.goals.length?win(n,i,SAY[w]+' ربحت نجمة!'):good(SAY[w]+' صحيح!'))}else miss(n,i,t,SAY[w]+' ليس هذا المطلوب.')}};
+
+/* ruler: predict where the robot stops */
+INIT.ruler=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.j=r.j||0;let flag=null,busy=false;const X=v=>40+v*0.6;
+ b.innerHTML=`<svg class="big" viewBox="0 0 680 150" width="680" id="r${i}" style="cursor:crosshair"></svg><button class="b1" id="c${i}">شغّل وتحقق</button>`;
+ const draw=rx=>{let h=`<rect x="20" y="96" width="640" height="34" rx="6" fill="#e5c58e"/>`;
+  for(let v=0;v<=1000;v+=100)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="96" y2="${v%500?110:118}" stroke="#7a4b2a" stroke-width="2"/><text x="${X(v)}" y="146" text-anchor="middle" font-size="13" fill="var(--ink)">${v}</text>`;
+  if(flag!=null)h+=`<line x1="${X(flag)}" x2="${X(flag)}" y1="30" y2="96" stroke="#c0532d" stroke-width="3"/><path d="M${X(flag)} 30h26l-8 9 8 9h-26z" fill="#c0532d"/>`;
+  h+=`<g transform="translate(${X(rx)} 74)"><rect x="-20" y="-18" width="40" height="36" rx="9" fill="#1f6f86"/><path d="M8 -7l11 7-11 7z" fill="#fff"/><path d="M-8 -18l2-8h10l2 8z" fill="#b3261e"/><circle cx="-12" cy="18" r="6" fill="#22302d"/><circle cx="12" cy="18" r="6" fill="#22302d"/></g>`;
+  $('r'+i).innerHTML=h};
+ const q=()=>{SX(i,r.j<t.qs.length?`<p class="m0"><b>البرنامج ${r.j+1} من ${t.qs.length}:</b></p><div class="blocks">${B('when started','ctl')+t.qs[r.j][0].map(s=>B(`drive ${s[0]} ${s[1]} mm`,'in')).join('')}</div>`:'<p class="big1"><b>أنهيت كل التوقعات!</b></p>');flag=null;draw(0)};q();doneMsg(n,i);
+ $('r'+i).onclick=e=>{if(busy)return;const bb=$('r'+i).getBoundingClientRect(),x=(e.clientX-bb.left)*680/bb.width;flag=Math.max(0,Math.min(1000,Math.round((x-40)/0.6/100)*100));draw(0)};
+ $('c'+i).onclick=async()=>{if(busy||r.j>=t.qs.length)return;if(flag==null){fb(i,bad('ضع العلم أولًا: اضغط على المسطرة.'));return}busy=true;let pp=0;
+  for(const s of t.qs[r.j][0]){const to=pp+(s[0]==='forward'?s[1]:-s[1]);for(let k=1;k<=20;k++){draw(pp+(to-pp)*k/20);await sleep(30)}pp=to}
+  busy=false;if(flag===t.qs[r.j][1]){r.j++;save();fb(i,r.j>=t.qs.length?win(n,i,'توقعاتك صحيحة كلها! ربحت نجمة.'):good('توقع صحيح! البرنامج التالي.'));await sleep(900);if(b.isConnected)q()}else miss(n,i,t,`توقف حديدان عند ${pp} مم. حرّك العلم وجرّب مرة أخرى.`)}};
+
+/* heading dial */
+INIT.dial=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.j=r.j||0;let a=0;
+ b.innerHTML=`<svg viewBox="-120 -120 240 240" width="260" class="big" id="d${i}" style="cursor:pointer"></svg>
+ <div class="row" style="justify-content:center"><button class="b2" id="m${i}">−45</button><b id="v${i}" style="width:70px;text-align:center" dir="ltr"></b><button class="b2" id="pl${i}">+45</button><button class="b1" id="c${i}">تحقق</button></div>`;
+ const draw=()=>{let h=`<polygon points="${star8(0,0,116)}" fill="var(--plaster)"/><circle r="88" fill="var(--card)"/>`;[0,90,180,270].forEach(k=>{const rr=k*Math.PI/180;h+=`<text x="${Math.sin(rr)*72}" y="${-Math.cos(rr)*72+6}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${k}</text>`});
+  for(let k=45;k<360;k+=90){const rr=k*Math.PI/180;h+=`<circle cx="${Math.sin(rr)*72}" cy="${-Math.cos(rr)*72}" r="3" fill="var(--mut)"/>`}
+  h+=`<g transform="rotate(${a})"><rect x="-18" y="-22" width="36" height="44" rx="9" fill="#1f6f86"/><path d="M0 -58l11 16h-22z" fill="#c0532d"/><path d="M-7 -6l7-9 7 9z" fill="#fff"/><path d="M-7 -22l2-7h10l2 7z" fill="#b3261e"/></g>`;$('d'+i).innerHTML=h;$('v'+i).textContent=a+'°'};
+ const q=()=>SX(i,r.j<t.qs.length?`<p class="m0"><b>السؤال ${r.j+1} من ${t.qs.length}:</b> أين ينظر حديدان بعد هذه الكتل؟</p><div class="blocks">${t.qs[r.j][0].map(x=>B(x+' degrees')).join('')}</div>`:'<p class="big1"><b>أنهيت كل الأسئلة!</b></p>');draw();q();doneMsg(n,i);
+ $('m'+i).onclick=()=>{a=(a+315)%360;draw()};$('pl'+i).onclick=()=>{a=(a+45)%360;draw()};
+ $('d'+i).onclick=e=>{const bb=$('d'+i).getBoundingClientRect(),x=e.clientX-bb.left-bb.width/2,y=e.clientY-bb.top-bb.height/2;a=(Math.round(Math.atan2(x,-y)*180/Math.PI/45)*45+360)%360;draw()};
+ $('c'+i).onclick=()=>{if(r.j>=t.qs.length)return;if(a===t.qs[r.j][1]){r.j++;save();a=0;draw();q();fb(i,r.j>=t.qs.length?win(n,i):good('صحيح! السؤال التالي.'))}else miss(n,i,t,'لا. نفّذ الكتل واحدة واحدة: اليمين يزيد الرقم، اليسار ينقصه.')}};
+
+/* zellige workshop */
+INIT.poly=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.g=r.g||0;
+ const inp=(id,v)=>`<input id="${id}" value="${v}" inputmode="numeric" style="width:62px;min-height:30px;padding:0 4px;font-size:15px;text-align:center;color:#22302d;background:#fff">`;
+ const q=()=>{$('q'+i).innerHTML=r.g<t.goals.length?`ارسم: <b>${t.goals[r.g][0]}</b>`:'أصبحت معلّم زليج!';$('gl'+i).innerHTML=t.goals.map((x,j)=>`<li class="${j<r.g?'ok':''}">${x[0]}</li>`).join('')};
+ SX(i,`<p class="big1" id="q${i}"></p><ol class="checks" id="gl${i}"></ol>`);
+ b.innerHTML=`<div class="vrrow"><div class="blocks"><span class="blk ctl">repeat ${inp('rn'+i,r.N||4)}</span><span class="blk in">drive forward 100 mm</span><span class="blk in">turn right ${inp('ra'+i,r.A||90)} degrees</span></div><svg viewBox="-170 -170 340 340" width="300" class="big" id="d${i}"></svg></div><button class="b1" id="c${i}">ارسم</button>`;
+ const path=(N,A)=>{let x=0,y=0,h=0,pts=[[0,0]];for(let k=0;k<Math.min(N,40);k++){x+=Math.sin(h*Math.PI/180)*100;y-=Math.cos(h*Math.PI/180)*100;pts.push([x,y]);h+=A}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  return {d:'M'+pts.map(p=>(p[0]-cx).toFixed(1)+' '+(p[1]-cy).toFixed(1)).join('L'),closed:Math.hypot(x,y)<1,ox:-cx,oy:-cy}};
+ const draw=(N,A,tile)=>{const P=path(N,A);let h=`<rect x="-170" y="-170" width="340" height="340" rx="20" fill="var(--plaster)"/>`;
+  if(tile)[[-110,-110],[110,-110],[-110,110],[110,110]].forEach(o=>h+=`<g transform="translate(${o[0]} ${o[1]}) scale(.45)"><path d="${P.d}" fill="#1f4fa3" fill-rule="evenodd" stroke="#e5a433" stroke-width="6"/></g>`);
+  h+=`<path d="${P.d}" fill="${tile?'#13715b':'none'}" fill-rule="evenodd" stroke="${tile?'#e5a433':'#1f4fa3'}" stroke-width="5" stroke-linejoin="round"/><circle cx="${P.ox}" cy="${P.oy}" r="6" fill="#c0532d"/>`;
+  $('d'+i).innerHTML=h;return P.closed};
+ q();draw(r.N||4,r.A||90,r.g>=t.goals.length&&r.N===8);doneMsg(n,i);
+ $('c'+i).onclick=()=>{const N=parseInt($('rn'+i).value),A=parseFloat($('ra'+i).value);if(!(N>0&&N<=40&&A>0&&A<360)){fb(i,bad('اكتب أرقامًا صحيحة.'));return}
+  r.N=N;r.A=A;save();
+  if(r.g>=t.goals.length){draw(N,A,N===8&&A===135);return}
+  const G=t.goals[r.g],ok=N===G[1]&&Math.abs(A-G[2])<0.5,closed=draw(N,A,ok&&G[1]===8);
+  if(ok){r.g++;save();q();fb(i,r.g>=t.goals.length?win(n,i,'نجمة الزليج! ربحت نجمة.'):good('رائع! الشكل التالي.'))}
+  else fb(i,bad(closed?'شكل مغلق جميل، لكنه ليس المطلوب.':'الشكل لم يُغلق. ابحث عن الزاوية: 360 مقسومة على...؟'))}};
+
+/* drive the medina maze */
+INIT.drive=(n,i,t)=>{const MAZE=MAZES[t.mz],b=$('b'+i),C=40,H=MAZE.length,W=MAZE[0].length;let x,y,t0=0,bumps=0,run=false,tick;const bk=t.mz,LV=t.goal==='clean';const sb=()=>$('bp'+i).textContent=LV?'❤️'.repeat(Math.max(0,3-bumps))||'0':bumps;
+ SX(i,`<div class="row"><button class="b1" id="go${i}">ابدأ</button><span>الوقت: <b id="tm${i}" dir="ltr">0.0</b> ث · ${t.goal==='clean'?'أرواح':'لمسات'}: <b id="bp${i}">0</b></span></div><p class="m0" id="rec${i}">${S.best[bk]?`رقمك القياسي: <b>${S.best[bk].toFixed(1)}</b> ث`:'لا رقم قياسي بعد.'}</p><p class="note m0">استعمل أسهم لوحة المفاتيح أو الأزرار.</p>`);
+ b.innerHTML=`<svg class="big" viewBox="0 0 ${W*C} ${H*C}" width="${Math.min(W*C,480)}" id="s${i}"></svg>
+ <div class="pad"><span></span><button data-m="0" aria-label="أعلى">↑</button><span></span><button data-m="3" aria-label="يسار">←</button><button data-m="2" aria-label="أسفل">↓</button><button data-m="1" aria-label="يمين">→</button></div>`;
+ const draw=()=>{let h='';MAZE.forEach((row,ry)=>[...row].forEach((ch,cx)=>{const X0=cx*C,Y0=ry*C;
+   if(ch==='#')h+=`<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#f6efe2" stroke="#d9c7a5"/>`+((cx+ry)%3===0?`<rect x="${X0+14}" y="${Y0+12}" width="12" height="16" rx="6" fill="#1f4fa3"/>`:'');
+   else if(ch==='E')h+=`<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#13715b"/><polygon points="${star8(X0+20,Y0+20,13)}" fill="#e5a433"/>`;
+   else h+=`<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#d9b98a"/>`}));
+  h+=`<use href="#bibo" x="${x*C+3}" y="${y*C+2}" width="34" height="36"/>`;$('s'+i).innerHTML=h};
+ const reset=()=>{y=MAZE.findIndex(row=>row.includes('S'));x=MAZE[y].indexOf('S');bumps=0;sb();$('tm'+i).textContent='0.0';draw()};reset();doneMsg(n,i);
+ const el=()=>(performance.now()-t0)/1000+bumps*3;
+ const move=m=>{if(!run)return;const nx=x+DX[m],ny=y+DY[m],ch=MAZE[ny]?.[nx];
+  if(!ch||ch==='#'){bumps++;sb();shake($('s'+i));if(LV&&bumps>=3){run=false;clearInterval(tick);fb(i,bad('انتهت الأرواح الثلاث! قُد ببطء قبل المنعطفات، ثم اضغط «ابدأ» من جديد.'))}return}
+  x=nx;y=ny;draw();if(ch==='E'){run=false;clearInterval(tick);const s=el();$('tm'+i).textContent=s.toFixed(1);if(!S.best[bk]||s<S.best[bk]){S.best[bk]=s;save();$('rec'+i).innerHTML=`رقمك القياسي: <b>${s.toFixed(1)}</b> ث`}
+   const ok=(t.goal==='clean'&&bumps<=2)||(t.goal==='fast'&&s<12);
+   fb(i,ok?win(n,i,`خرجت في ${s.toFixed(1)} ث! ربحت نجمة.`):bad(`خرجت في ${s.toFixed(1)} ث مع ${bumps} لمسات. حاول مرة أخرى!`))}};
+ $('go'+i).onclick=()=>{reset();run=true;t0=performance.now();fb(i,'',1);clearInterval(tick);tick=setInterval(()=>{if(run)$('tm'+i).textContent=el().toFixed(1)},100);b.querySelector('.pad button').focus()};
+ b.querySelector('.pad').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m!=null)move(+m)};
+ $('t'+i).onkeydown=e=>{const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(m!=null&&run){e.preventDefault();move(m)}}};
+
+/* bumper: the question is shown first; moving the wall helps find the answer */
+INIT.bump=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);let wall=700,busy=false;const X=v=>30+v*0.5;
+ SX(i,`<p class="note m0" id="ex${i}"></p><p class="m0"><b>اختر جوابك (محاولة واحدة):</b></p><div class="opts" id="o${i}"><button data-k="0" dir="ltr">A</button><button data-k="1" dir="ltr">B</button><button data-k="2">الاثنان</button></div>`);
+ b.innerHTML=`<label>مكان الجدار: <input type="range" id="w${i}" min="300" max="1100" step="100" value="700" style="vertical-align:middle;direction:ltr"></label>
+ <svg viewBox="0 0 640 210" width="640" class="big" id="s${i}"></svg>
+ <div class="row" style="justify-content:center" id="bt${i}"><button class="b2" data-p="A" dir="ltr">A: drive forward 500 mm</button><button class="b2" data-p="B" dir="ltr">B: drive until Bumper pressed</button></div>`;
+ const lane=(y,lab,rx,hit)=>`<text x="10" y="${y-34}" font-size="14" font-weight="700" fill="var(--ink)" direction="ltr">${lab}</text><rect x="20" y="${y+20}" width="600" height="8" rx="4" fill="#d9b98a"/><rect x="${X(wall)}" y="${y-30}" width="16" height="58" fill="#c0532d"/>${[0,1,2].map(k=>`<rect x="${X(wall)}" y="${y-30+k*20}" width="16" height="2" fill="#f6efe2"/>`).join('')}
+  <g transform="translate(${X(rx)-22} ${y-2})"><rect x="-22" y="-18" width="44" height="36" rx="9" fill="${hit?'#cc3b30':'#1f6f86'}"/><rect x="20" y="-12" width="6" height="24" rx="2" fill="#e5a433"/><path d="M-8 -18l2-8h10l2 8z" fill="#b3261e"/></g>`;
+ r.ex=r.ex||{};let a=0,bb=0,ca=false;const ready=()=>r.ex.A&&r.ex.B&&r.ex.w,lockO=()=>{if(r.ok==null)$('o'+i).querySelectorAll('button').forEach(x=>x.disabled=!ready()||(r.bad||[]).includes(+x.dataset.k));$('ex'+i).textContent=ready()?'جاهز! اختر جوابك.':`قبل أن تجيب: شغّل A ${r.ex.A?'✓':''} وشغّل B ${r.ex.B?'✓':''} وحرّك الجدار ${r.ex.w?'✓':''}`};const draw=()=>{$('s'+i).innerHTML=lane(55,'A',a,ca)+lane(160,'B',bb,false)};draw();
+ const paint=()=>{const box=$('o'+i);box.querySelectorAll('button').forEach(x=>{const k=+x.dataset.k;x.classList.toggle('ok',r.ok===k);x.classList.toggle('bad',(r.bad||[]).includes(k));x.disabled=r.ok!=null?r.ok!==k:(r.bad||[]).includes(k)});box.classList.toggle('done',r.ok!=null)};paint();lockO();doneMsg(n,i);
+ $('w'+i).oninput=e=>{wall=+e.target.value;a=0;bb=0;ca=false;draw();if(!r.ex.w){r.ex.w=1;save();lockO()}};
+ $('bt'+i).onclick=async e=>{const x=e.target.closest('button');if(!x||busy)return;busy=true;const P=x.dataset.p;r.ex[P]=1;save();let to=P==='A'?Math.min(500,wall-44):wall-44,crash=P==='A'&&500>wall-44;
+  if(P==='A'){a=0;ca=false;for(let k=1;k<=24;k++){a=to*k/24;draw();await sleep(30)}ca=crash;draw()}else{bb=0;for(let k=1;k<=24;k++){bb=to*k/24;draw();await sleep(30)}}
+  fb(i,P==='A'?(crash?bad('A اصطدم بالجدار! كان يريد أن يكمل 500 مم.'):'<span class="fb">A توقف بعد 500 مم، بعيدًا عن الجدار.</span>'):'<span class="fb">B توقف عندما لمس الجدار.</span>',1);lockO();busy=false};
+ $('o'+i).onclick=e=>{const x=e.target.closest('button');if(!x||x.disabled||r.ok!=null)return;const k=+x.dataset.k;
+  if(k===1){r.ok=1;save();paint();pop(x);fb(i,win(n,i,'صحيح! المستشعر يقيس العالم الحقيقي. ربحت نجمة.'))}else{(r.bad=r.bad||[]).push(k);save();paint();shake(x);miss(n,i,t,'ليس هذا. حرّك الجدار إلى أماكن مختلفة وشغّل A و B.')}}};
+
+/* pure simulations, shared by the page and by the offline checks */
+const COLSIM=(map,act)=>{ // map: rows; S start facing up; R G B colour tiles; E = blue goal; # = house
+ const H=map.length,W=map[0].length;let x,y,d=0,path=[];
+ map.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='S'){x=c;y=r}}));
+ const DXc=[0,1,0,-1],DYc=[-1,0,1,0];path.push([x,y,d]);
+ for(let k=0;k<60;k++){const nx=x+DXc[d],ny=y+DYc[d];
+  if(nx<0||ny<0||nx>=W||ny>=H||map[ny][nx]==='#'){path.push([x,y,d,'crash']);return{path,res:'crash'}}
+  x=nx;y=ny;let ch=map[y][x];if(ch==='E')ch='B';
+  const a=act[ch];
+  if(ch==='R'||ch==='G'||ch==='B'){
+   if(a==='stop'){path.push([x,y,d,'stop']);return{path,res:map[y][x]==='E'?'win':'early'}}
+   if(a==='L')d=(d+3)%4;else if(a==='R')d=(d+1)%4;else if(a==='back')d=(d+2)%4}
+  path.push([x,y,d])}
+ return{path,res:'loop'}};
+
+const PUSHSIM=(D,A,cubes0,onFrame)=>{ // mm units, square 0..900, red band 18 mm
+ const S=900,band=18,front=95,half=85,cs=50;
+ let x=450,y=780,h=0,t=0,mode='fwd',left=0,cubes=cubes0.map(c=>({x:c[0],y:c[1],out:false}));
+ const rad=()=>h*Math.PI/180,fx=()=>x+Math.sin(rad())*front,fy=()=>y-Math.cos(rad())*front;
+ const red=()=>{const a=fx(),b=fy();return a<band||b<band||a>S-band||b>S-band};
+ const frames=[];
+ for(let k=0;k<2400;k++){t+=0.05;
+  if(mode==='fwd'){x+=Math.sin(rad())*10;y-=Math.cos(rad())*10;
+   cubes.forEach(c=>{if(c.out)return;const dx=c.x-x,dy=c.y-y,lon=dx*Math.sin(rad())-dy*Math.cos(rad()),lat=dx*Math.cos(rad())+dy*Math.sin(rad());
+    if(Math.abs(lat)<half+cs/2-10&&lon>0&&lon<front+cs/2){const nl=front+cs/2;c.x=x+Math.sin(rad())*nl+Math.cos(rad())*lat;c.y=y-Math.cos(rad())*nl+Math.sin(rad())*lat}
+    if(c.x<0||c.y<0||c.x>S||c.y>S)c.out=true});
+   if(red()){mode='back';left=D}}
+  else if(mode==='back'){const st=Math.min(10,left);x-=Math.sin(rad())*st;y+=Math.cos(rad())*st;left-=st;if(left<=0){mode='turn';left=A}}
+  else if(mode==='turn'){const st=Math.min(9,left);h=(h+st)%360;left-=st;if(left<=0)mode='fwd'}
+  x=Math.max(60,Math.min(S-60,x));y=Math.max(60,Math.min(S-60,y));
+  const done=cubes.every(c=>c.out);
+  if(onFrame)frames.push({x,y,h,t,cubes:cubes.map(c=>[c.x,c.y,c.out]),mode});
+  if(done)return{win:true,t,frames,left:0};
+ }
+ return{win:false,t,frames,left:cubes.filter(c=>!c.out).length}};
+
+
+/* ---------- stations 11-16: sensors ---------- */
+const bot=(x,y,a,s,hit)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s||1})"><rect x="-20" y="-22" width="40" height="44" rx="10" fill="${hit?'#cc3b30':'#1f6f86'}"/><rect x="-24" y="-16" width="6" height="16" rx="2" fill="#22302d"/><rect x="18" y="-16" width="6" height="16" rx="2" fill="#22302d"/><rect x="-24" y="6" width="6" height="14" rx="2" fill="#22302d"/><rect x="18" y="6" width="6" height="14" rx="2" fill="#22302d"/><rect x="-9" y="-28" width="18" height="7" rx="2" fill="#e5a433"/><path d="M-7 4l7-11 7 11z" fill="#fff"/><path d="M-8 14l2-7h12l2 7z" fill="#b3261e"/></g>`;
+const sideBot=(x,y,hit)=>`<g transform="translate(${x} ${y})"><rect x="-46" y="-20" width="46" height="34" rx="9" fill="${hit?'#cc3b30':'#1f6f86'}"/><rect x="-2" y="-14" width="6" height="18" rx="2" fill="#e5a433"/><path d="M-30 -20l2-9h12l2 9z" fill="#b3261e"/><circle cx="-36" cy="16" r="8" fill="#22302d"/><circle cx="-10" cy="16" r="8" fill="#22302d"/></g>`;
+const numIn=(id,v,w)=>`<input id="${id}" value="${v}" inputmode="numeric" dir="ltr" style="width:${w||64}px;min-height:30px;padding:0 4px;font-size:15px;text-align:center;color:#22302d;background:#fff">`;
+const ACTN={fwd:'drive forward',rev:'drive reverse',stop:'stop driving'};
+const actSel=(id,v,opts)=>`<select id="${id}" dir="ltr" class="sel">${(opts||['fwd','rev','stop']).map(o=>`<option value="${o}" ${o===v?'selected':''}>${ACTN[o]}</option>`).join('')}</select>`;
+
+/* At a Distance: choose the number in [wait until distance < N] so the robot stops just before the cube */
+INIT.sense=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.j=r.j||0;r.N=r.N??300;let busy=false;const X=v=>130+v*0.42,LH=110;
+ const q=()=>{const k=r.j;
+  if(k>=t.rounds.length){SX(i,'<p class="big1"><b>أنهيت كل الجولات!</b></p>');return}
+  SX(i,`<p class="m0"><b>الجولة ${k+1} من ${t.rounds.length}:</b> ${t.rounds[k].say}</p>
+   <div class="blocks"><span class="blk ctl">when started</span><span class="blk in">drive forward</span><span class="blk ctl in">wait until &lt; Front Distance &lt; ${numIn('nv'+i,r.N)} mm &gt;</span><span class="blk in">stop driving</span></div>`);
+  $('nv'+i).oninput=e=>{r.N=+e.target.value||0;save()};draw(t.rounds[k].cubes.map(()=>0))};
+ const draw=(fs,hits)=>{const rd=t.rounds[Math.min(r.j,t.rounds.length-1)],H=rd.cubes.length*LH+10;
+  let h='';rd.cubes.forEach((c,k)=>{const y=k*LH+70,f=fs[k]||0,gap=Math.round(c-f);
+   h+=`<rect x="10" y="${y+14}" width="640" height="8" rx="4" fill="#d9b98a"/>`;
+   h+=`<rect x="${X(c)}" y="${y-30}" width="26" height="44" rx="4" fill="#e5a433" stroke="#a8730f" stroke-width="2"/>`;
+   h+=sideBot(X(f),y-2,hits&&hits[k]);
+   h+=`<text x="${X(f)-24}" y="${y-38}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)" direction="ltr">${gap>0?gap+' mm':'0'}</text>`;
+   if(f>0)h+=`<line x1="${X(f)+5}" x2="${X(c)-2}" y1="${y-10}" y2="${y-10}" stroke="#c0532d" stroke-width="2" stroke-dasharray="4 4"/>`});
+  $('s'+i).setAttribute('viewBox',`0 0 660 ${H}`);$('s'+i).innerHTML=h};
+ b.innerHTML=`<svg class="big" viewBox="0 0 660 130" width="660" id="s${i}"></svg><p class="note m0">الرقم فوق الروبوت = ما يقرأه مستشعر المسافة (Print).</p><button class="b1" id="c${i}">شغّل</button>`;
+ q();doneMsg(n,i);
+ $('c'+i).onclick=async()=>{if(busy||r.j>=t.rounds.length)return;const rd=t.rounds[r.j],N=r.N;busy=true;
+  const fs=rd.cubes.map(()=>0),done=rd.cubes.map(c=>c<N),hits=rd.cubes.map(()=>false);
+  for(let s=0;s<200&&done.some(d=>!d);s++){rd.cubes.forEach((c,k)=>{if(done[k])return;fs[k]+=12;if(c-fs[k]<N){done[k]=true;fs[k]+=20;if(fs[k]>=c){fs[k]=c;hits[k]=true}}});draw(fs,hits);await sleep(18)}
+  busy=false;const gaps=rd.cubes.map((c,k)=>Math.round(c-fs[k]));
+  if(gaps.every(g=>g>=rd.min&&g<=rd.max)){r.j++;save();fb(i,r.j>=t.rounds.length?win(n,i,'توقف في المكان الصحيح كل مرة. ربحت نجمة.'):good('ممتاز! الجولة التالية.'));await sleep(1000);if(b.isConnected)q();return}
+  const hit=hits.some(x=>x),far=gaps.some(g=>g>rd.max);
+  miss(n,i,t,hit?'بوم! لمس المكعب. الروبوت ينزلق قليلًا (حوالي 20 مم) بعد أمر التوقف. كبّر الرقم.':far?(fs.every(f=>f===0)?'لم يتحرك! الرقم أكبر من المسافة إلى المكعب منذ البداية.':`توقف بعيدًا (${gaps.join(' و ')} مم). صغّر الرقم.`):`قريب جدًا (${gaps.join(' و ')} مم). كبّر الرقم قليلًا.`)}};
+
+/* Magic Movement: a live robot reacts to your hand with [forever] + [if ... else] */
+INIT.hand=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.g=r.g||0;r.N=r.N??200;r.A=r.A||'fwd';r.B=r.B||'fwd';let f=300,hp=900,ouch=0;const X=v=>20+v*0.6;
+ const q=()=>{const g=t.goals[Math.min(r.g,t.goals.length-1)];
+  SX(i,`<ol class="checks">${t.goals.map((x,j)=>`<li class="${j<r.g?'ok':''}">${j===r.g?`<b>${x.say}</b> ←`:x.say}</li>`).join('')}</ol>${r.g>=t.goals.length?'<p class="big1">أنهيت المهمات الثلاث!</p>':''}
+   <div class="blocks"><span class="blk ctl">forever</span><span class="blk ctl in">if &lt; Front Distance &lt; ${numIn('nv'+i,r.N)} mm &gt; then</span><span class="blk in2">${actSel('sa'+i,r.A)}</span><span class="blk ctl in">else</span><span class="blk in2">${actSel('sb'+i,r.B)}</span></div>`);
+  $('nv'+i).oninput=e=>{r.N=+e.target.value||0;save()};$('sa'+i).onchange=e=>{r.A=e.target.value;save()};$('sb'+i).onchange=e=>{r.B=e.target.value;save()}};
+ b.innerHTML=`<svg class="big" viewBox="0 0 660 170" width="660" id="s${i}" style="touch-action:none;cursor:grab"></svg>
+  <label class="row" style="justify-content:center">يدك: <input type="range" id="hp${i}" min="150" max="1050" value="900" style="width:260px;direction:ltr"></label>
+  <p class="note m0">اسحب يدك (أو الشريط) لتقترب من حديدان، وشاهد برنامجك يعمل. ثم اضغط «تحقق».</p><button class="b1" id="c${i}">تحقق</button>`;
+ const draw=()=>{const d=Math.round(hp-f);let h=`<rect x="10" y="128" width="640" height="8" rx="4" fill="#d9b98a"/>`+sideBot(X(f),110,ouch>0);
+  h+=`<g transform="translate(${X(hp)} 96)"><path d="M0 -26q14 0 14 14v32h-26v-20q-8-4-4-12q4-4 8 2v-16z" fill="#f2c9a0" stroke="#b9875c" stroke-width="2"/></g>`;
+  h+=`<text x="${X(f)-24}" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" direction="ltr">${Math.max(0,d)} mm</text>`;
+  if(ouch>0)h+=`<text x="${X(f)+20}" y="40" font-size="18" font-weight="800" fill="#cc3b30">آي!</text>`;
+  $('s'+i).innerHTML=h};
+ q();draw();doneMsg(n,i);
+ $('hp'+i).oninput=e=>{hp=+e.target.value;draw()};
+ const svg=$('s'+i);let drag=false;const setH=e=>{const p=svg.getBoundingClientRect(),v=((e.clientX-p.left)/p.width*660-20)/0.6;hp=Math.max(150,Math.min(1050,v));$('hp'+i).value=hp;draw()};
+ svg.onpointerdown=e=>{drag=true;svg.setPointerCapture(e.pointerId);setH(e)};svg.onpointermove=e=>{if(drag)setH(e)};svg.onpointerup=()=>drag=false;
+ const tick=()=>{if(!b.isConnected)return;if(b.offsetParent!==null){const a=(hp-f)<r.N?r.A:r.B;f+=a==='fwd'?7:a==='rev'?-7:0;f=Math.max(60,f);if(f>hp-4){f=hp-4;ouch=8}if(ouch>0)ouch--;draw()}setTimeout(tick,40)};tick();
+ $('c'+i).onclick=()=>{if(r.g>=t.goals.length)return;const g=t.goals[r.g];
+  if(r.N<80||r.N>450)return miss(n,i,t,'جرّب رقمًا بين 100 و 400 مم: هذه مسافة «يد قريبة».');
+  if(r.A===g.A&&r.B===g.B){r.g++;save();q();fb(i,r.g>=t.goals.length?win(n,i,'برنامجك يتفاعل مع يدك كما نريد. ربحت نجمة.'):good('صحيح! المهمة التالية.'))}
+  else miss(n,i,t,`مع برنامجك: اليد قريبة = <b dir="ltr">${ACTN[r.A]}</b>، اليد بعيدة = <b dir="ltr">${ACTN[r.B]}</b>. هل هذا ما تطلبه المهمة؟`)}};
+
+/* Color Sensing: pick what the robot does on each colour, then let it drive by itself */
+const CACT={go:'استمر',L:'استدر يسارًا',R:'استدر يمينًا',back:'ارجع (نصف دورة)',stop:'توقف'};
+const TCOL={R:'#d6453d',G:'#2f9e5b',B:'#2f6fd0'},TNAME={R:'أحمر',G:'أخضر',B:'أزرق'};
+INIT.color=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.j=r.j||0;r.act=r.act||{R:'go',G:'go',B:'go'};let busy=false;const C=52;
+ const lv=()=>t.levels[Math.min(r.j,t.levels.length-1)];
+ const q=()=>{const done=r.j>=t.levels.length;
+  SX(i,(done?'<p class="big1"><b>أنهيت كل الخرائط!</b></p>':`<p class="m0"><b>الخريطة ${r.j+1} من ${t.levels.length}</b>${t.lim===0?` <span class="note">(بدون خطأ: فكّر قبل «شغّل»)</span>`:''}</p>`)+
+   `<p class="m0">البرنامج: <bdi dir="ltr" class="code">forever: drive forward</bdi> وعندما يرى المستشعر لونًا:</p><div class="crules">${['R','G','B'].map(c=>`<label><span class="sw" style="background:${TCOL[c]}"></span>${TNAME[c]}: <select id="ca${i}${c}" class="sel">${Object.keys(CACT).map(a=>`<option value="${a}" ${r.act[c]===a?'selected':''}>${CACT[a]}</option>`).join('')}</select></label>`).join('')}</div>`);
+  ['R','G','B'].forEach(c=>$('ca'+i+c).onchange=e=>{r.act[c]=e.target.value;save()});draw()};
+ const draw=(pos,hit,trail)=>{const m=lv().map,H=m.length,W=m[0].length;let h='';
+  m.forEach((row,y)=>[...row].forEach((ch,x)=>{const X=x*C,Y=y*C;
+   h+=`<rect x="${X+1}" y="${Y+1}" width="${C-2}" height="${C-2}" rx="6" fill="${ch==='#'?'#e9dcc2':'#d9b98a'}"/>`;
+   if(ch==='#')h+=`<rect x="${X+9}" y="${Y+13}" width="${C-18}" height="${C-20}" fill="#f6efe2" stroke="#c9b48c"/><path d="M${X+21} ${Y+C-7}v-10a5 5 0 0 1 10 0v10z" fill="#1f4fa3"/>`;
+   if('RGBE'.includes(ch))h+=`<rect x="${X+8}" y="${Y+8}" width="${C-16}" height="${C-16}" rx="8" fill="${TCOL[ch==='E'?'B':ch]}"/>`;
+   if(ch==='E')h+=`<path d="M${X+16} ${Y+C-12}V${Y+24}A10 10 0 1 1 ${X+36} ${Y+24}V${Y+C-12}z" fill="#fff" opacity=".85"/>`}));
+  if(trail)h+=`<polyline points="${trail.map(p=>`${p[0]*C+C/2},${p[1]*C+C/2}`).join(' ')}" fill="none" stroke="#e5a433" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>`;
+  const p=pos||(()=>{let s;m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='S')s=[x,y,0]}));return s})();
+  h+=bot(p[0]*C+C/2,p[1]*C+C/2,p[2]*90,0.62,hit);
+  $('s'+i).setAttribute('viewBox',`0 0 ${W*C} ${H*C}`);$('s'+i).setAttribute('width',Math.min(W*C,420));$('s'+i).innerHTML=h};
+ b.innerHTML=`<svg class="big" viewBox="0 0 260 260" width="260" id="s${i}"></svg><button class="b1" id="c${i}">شغّل</button>`;
+ q();doneMsg(n,i);
+ $('c'+i).onclick=async()=>{if(busy||r.j>=t.levels.length)return;
+  busy=true;const res=COLSIM(lv().map,r.act),tr=[];
+  for(const p of res.path){tr.push(p);draw(p,p[3]==='crash',tr);await sleep(260)}busy=false;
+  if(res.res==='win'){r.j++;save();fb(i,r.j>=t.levels.length?win(n,i,'وصل حديدان وحده باتباع الألوان. ربحت نجمة.'):good('وصل! الخريطة التالية: الألوان نفسها، لكن الطريق مختلف.'));await sleep(900);if(b.isConnected)q();return}
+  const msg=(res.res==='crash'?'بوم! اصطدم ببيت. أي لون جعله يذهب في الاتجاه الخطأ؟':res.res==='early'?'توقف قبل الباب. هل لون آخر يقول «توقف»؟':'يدور في حلقة ولا يصل. غيّر قاعدة لون واحد.');if(t.lim!=null)miss(n,i,t,msg);else fb(i,bad(msg))}};
+
+/* Cube Pusher: back up and turn when the sensor sees the red edge */
+INIT.pusher=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.D=r.D??30;r.A=r.A??90;let busy=false;const K=0.42;
+ SX(i,`<p class="m0">البرنامج يعمل وحده. أنت تختار رقمين فقط:</p>
+  <div class="blocks"><span class="blk ctl">forever</span><span class="blk in">drive forward</span><span class="blk ctl in">if &lt; Optical detects red &gt; then</span><span class="blk in2">drive reverse ${numIn('pd'+i,r.D)} mm</span><span class="blk in2">turn right ${numIn('pa'+i,r.A)} degrees</span></div>
+  <p class="note">ربح النجمة: كل المكعبات خارج المربع في أقل من دقيقة.</p>`);
+ $('pd'+i).oninput=e=>{r.D=+e.target.value||0;save()};$('pa'+i).oninput=e=>{r.A=+e.target.value||0;save()};
+ b.innerHTML=`<svg class="big" viewBox="-30 -30 438 438" width="400" id="s${i}"></svg><p class="m0" id="tm${i}" dir="rtl"></p><button class="b1" id="c${i}">شغّل</button>`;
+ const draw=fr=>{let h=`<rect x="-30" y="-30" width="438" height="438" fill="#d9b98a" rx="10"/><rect x="0" y="0" width="378" height="378" fill="#efe3c8"/><rect x="0" y="0" width="378" height="378" fill="none" stroke="#d6453d" stroke-width="14"/>`;
+  for(let k=1;k<3;k++)h+=`<line x1="${k*126}" x2="${k*126}" y1="0" y2="378" stroke="#d9c7a3"/><line y1="${k*126}" y2="${k*126}" x1="0" x2="378" stroke="#d9c7a3"/>`;
+  const cubes=fr?fr.cubes:t.cubes.map(c=>[c[0],c[1],false]);
+  cubes.forEach(c=>{if(c[2]&&(c[0]<-60||c[1]<-60||c[0]>960||c[1]>960))return;h+=`<rect x="${c[0]*K-11}" y="${c[1]*K-11}" width="22" height="22" rx="3" fill="${c[2]?'#c9b48c':'#e5a433'}" stroke="#a8730f" stroke-width="2" opacity="${c[2]?.5:1}"/>`});
+  const R=fr||{x:450,y:780,h:0};h+=bot(R.x*K,R.y*K,R.h,0.95);
+  $('s'+i).innerHTML=h;
+  $('tm'+i).innerHTML=fr?`الوقت: <b>${Math.round(fr.t)}</b> ث · المكعبات الباقية: <b>${fr.cubes.filter(c=>!c[2]).length}</b>`:''};
+ draw();doneMsg(n,i);
+ $('c'+i).onclick=async()=>{if(busy)return;const D=r.D,A=r.A;
+  if(D<0||D>600||A<1||A>359)return fb(i,bad('اختر مسافة رجوع بين 0 و 600 مم، وزاوية بين 1 و 359.'));
+  busy=true;const res=PUSHSIM(D,A,t.cubes,true),lim=t.limit||60;
+  for(let k=0;k<res.frames.length;k+=2){draw(res.frames[k]);if(res.frames[k].t>lim+0.5)break;await sleep(12)}
+  busy=false;const ok=res.win&&res.t<=lim;
+  fb(i,ok?win(n,i,`كل المكعبات خارج المربع في ${Math.round(res.t)} ثانية! ربحت نجمة.`):bad(res.win?`نجحت في ${Math.round(res.t)} ثانية: أبطأ من دقيقة. غيّر الزاوية أو مسافة الرجوع.`:`انتهى الوقت وبقي ${res.left} ${res.left>1?'مكعبات':'مكعب'}. هل يدور حديدان في نفس الطريق كل مرة؟ جرّب زاوية أخرى.`))}};
+
+/* 1..2..3.. Green Light: the Touch LED colour decides what the robot does */
+const LEDC={green:'#2f9e5b',red:'#d6453d',blue:'#2f6fd0'},LEDN={green:'أخضر',red:'أحمر',blue:'أزرق'};
+INIT.led=(n,i,t)=>{const b=$('b'+i),r=RS(n,i),cols=t.colors;r.rule=r.rule||Object.fromEntries(cols.map(c=>[c,'stop']));let run=false,x=0,col=cols[0],T=0,reached=false;const X=v=>40+v*0.58;
+ SX(i,`<p class="m0"><b>1.</b> ماذا يفعل حديدان مع كل لون؟</p>
+  <div class="blocks"><span class="blk ctl">forever</span>${cols.map((c,k)=>`<span class="blk ctl in">${k?'else if':'if'} &lt; TouchLED color is ${c} &gt;</span><span class="blk in2">${actSel('lr'+i+c,r.rule[c])}</span>`).join('')}<span class="blk ctl in">wait 0.1 seconds</span></div>
+  <p class="m0"><b>2.</b> «ابدأ»، ثم اضغط على الضوء ليتغيّر لونه.</p>`);
+ cols.forEach(c=>$('lr'+i+c).onchange=e=>{r.rule[c]=e.target.value;save()});
+ b.innerHTML=`<svg class="big" viewBox="0 0 660 230" width="660" id="s${i}"></svg>
+  <div class="row" style="justify-content:center"><button class="ledb" id="lb${i}" aria-label="Touch LED"></button><button class="b1" id="c${i}">ابدأ</button></div>`;
+ const camels=t.cross.map((cx,k)=>({cx,ph:k*1.7}));
+ const camY=c=>{const p=((T+c.ph)%4.6)/4.6;return -40+p*300};
+ const draw=hit=>{let h=`<rect x="0" y="110" width="660" height="60" fill="#e3c48f"/><path d="M0 110h660M0 170h660" stroke="#c9a56a" stroke-width="3"/>`;
+  camels.forEach(c=>{h+=`<rect x="${X(c.cx)-24}" y="108" width="48" height="64" fill="#f6efe2" opacity=".55"/>`;
+   const y=camY(c);h+=`<g transform="translate(${X(c.cx)} ${y})"><ellipse cx="0" cy="0" rx="16" ry="22" fill="#b0773d"/><circle cx="0" cy="-24" r="7" fill="#9a6431"/><path d="M-7 -6q7-10 14 0" fill="#8a5a2c"/></g>`});
+  h+=`<g transform="translate(${X(1000)} 140)"><circle r="20" fill="#8aa1a8"/><circle r="12" fill="#2f6fd0"/></g><text x="${X(1000)}" y="196" text-anchor="middle" font-size="13" fill="var(--ink)">البئر</text>`;
+  h+=`<text x="${X(0)}" y="196" text-anchor="middle" font-size="13" fill="var(--ink)">البداية</text>`;
+  h+=bot(X(x),140,90,0.8,hit);
+  h+=`<circle cx="${X(x)+8}" cy="140" r="6" fill="${LEDC[col]}" stroke="#fff" stroke-width="2"/>`;
+  $('s'+i).innerHTML=h;$('lb'+i).style.background=LEDC[col];$('lb'+i).textContent=LEDN[col]};
+ draw();doneMsg(n,i);
+ $('lb'+i).onclick=()=>{col=cols[(cols.indexOf(col)+1)%cols.length];draw()};
+ $('c'+i).onclick=async()=>{if(run)return;run=true;x=0;T=0;reached=false;col=cols[0];$('c'+i).disabled=true;fb(i,'',1);
+  while(b.isConnected){await sleep(40);if(b.offsetParent===null)continue;T+=0.04;const a=r.rule[col];x+=a==='fwd'?6:a==='rev'?-6:0;x=Math.max(0,Math.min(1000,x));
+   if(x>=1000)reached=true;
+   const hit=camels.some(c=>Math.abs(x-c.cx)<55&&Math.abs(camY(c)-140)<44);draw(hit);
+   if(hit){fb(i,bad('بوم! جمل يعبر الطريق. غيّر لون الضوء قبل الممر لتتوقف.'));break}
+   if(reached&&(!t.back||x<=0)){fb(i,win(n,i,t.back?'ذهبت ورجعت بالألوان فقط! ربحت نجمة.':'وصلت إلى البئر! ربحت نجمة.'));break}
+   if(T>45){fb(i,bad('انتهى الوقت (45 ثانية). هل برنامجك يجعل حديدان يتقدم مع اللون الأخضر؟'));break}}
+  run=false;$('c'+i).disabled=false;$('c'+i).textContent='ابدأ من جديد'}};
+
+/* ---------- dialogs ---------- */
+const ov=h=>{$('ovc').innerHTML=h;$('ov').classList.remove('hide')};
+const close=()=>$('ov').classList.add('hide');
+$('ov').onclick=e=>{if(e.target===$('ov'))close()};
+
+const TK='rtech2-theme',root=document.documentElement;
+const dark=()=>(root.dataset.mode||root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
+const paintTheme=()=>{$('theme').innerHTML=dark()?'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffd77a"/><g stroke="#ffd77a" stroke-width="2">'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="12" y1="2" x2="12" y2="5" transform="rotate(${a} 12 12)"/>`).join('')+'</g></svg><span class="lbl"> نهار</span>':'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13a7 7 0 1 1 -6 -13z" fill="#ffd77a"/></svg><span class="lbl"> ليل</span>'};
+try{const v=localStorage.getItem(TK);if(v)root.dataset.mode=v}catch(e){}
+paintTheme();$('theme').onclick=()=>{const v=dark()?'light':'dark';root.dataset.mode=v;try{localStorage.setItem(TK,v)}catch(e){}paintTheme()};
+
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('bar0').offsetHeight+'px')).observe($('bar0'));
+if(LIVE)$('lbdemo').remove();
+if(LIVE&&S.token){showLogin();call('sync').then(d=>{if(d.ok){applySnap(d,true);home()}else{S.token='';S.name='';save()}}).catch(()=>{if(S.name)home()})}
+else if(!LIVE&&S.name)home();else showLogin();
+/* refresh stars, teacher approvals and the leaderboard when the kid comes back to the map */
+if(LIVE)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.token&&Date.now()-lastSync>30000)call('sync').then(d=>{if(d.ok){applySnap(d);cheer();if(!$('home').classList.contains('hide'))drawBoard()}}).catch(()=>{})});
+}
+</script>
+</body>
+</html>
