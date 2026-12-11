@@ -46,6 +46,8 @@ button.chip{color:#fff}
 .stn{cursor:pointer;outline:none}.stn.locked{cursor:default}
 .stn .lift{transition:transform .2s}.stn.open:hover .lift{transform:translateY(-4px)}
 .stn.open .glow{animation:glow 2.6s ease-in-out infinite}
+.stn .lift,.stn .hm{transform-box:fill-box;transform-origin:center}.stn.fresh .lift{opacity:0}.stn.fresh .hm{opacity:0}
+.unlk{position:fixed;z-index:60;pointer-events:none;color:#a8730f}
 @keyframes glow{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lb ol{list-style:none;margin:8px 0 0;padding:0}.lb li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed var(--line)}
@@ -147,6 +149,8 @@ body.inlevel .top h1 small{display:none}body.inlevel .top{padding-block:6px}
 
 .lives{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mut);margin-inline-start:auto}.lives span{margin-inline-start:4px}
 .lives+.got{margin-inline-start:8px}
+.lvl{font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--plaster);color:var(--ink);letter-spacing:-1px;white-space:nowrap}.lvl i{font-style:normal;opacity:.25}.lvl.l1{color:#13715b}.lvl.l2{color:#a8730f}.lvl.l3{color:#c0532d}
+.cheer{margin:4px 0 0;font-size:14.5px;color:var(--ink)}
 .tip{background:color-mix(in srgb,var(--green) 10%,var(--card));border-inline-start:5px solid var(--green);border-radius:10px;padding:6px 12px;margin:0 0 10px;font-size:15px}
 .lost{opacity:.4;pointer-events:none;filter:grayscale(.6)}
 .lostbox{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:2px solid color-mix(in srgb,var(--bad) 45%,transparent);border-radius:14px;padding:10px 12px;color:var(--ink);font-weight:500}.lostbox .row{margin-top:8px;gap:8px;display:flex}
@@ -308,7 +312,7 @@ const L={
  {k:'vr',t:'متعرج في VR',need:'اكتب برنامجك بنفسك ليصل الروبوت إلى <b>X = 100 و Y = 300</b> بمنعطفين على الأقل، ثم اكتب X و Y.',tip:'احسب أولًا: كم يجب أن يتغير Y من [-900] إلى [300]؟ وكم يجب أن يتغير X من [-900] إلى [100]؟ قسّم الطريق إلى أجزاء.',pg:'Grid Map',steps:['أوصل الروبوت إلى X = 100 و Y = 300.','الشرط: منعطفان على الأقل (يمين ويسار).','اكتب خطواتك على ورقة أولًا، ثم برمج.'],code:[],ask:[['X',100],['Y',300]]},
  {k:'quiz',t:'خطّط قبل أن تبرمج',need:'احسب في رأسك أو على ورقة، ثم اختر الجواب. هذه الحسابات تساعدك في تمرين VR.',qs:[{q:'الروبوت عند [Y = -900] ويجب أن يصل إلى [Y = 300] وهو يتقدم مستقيمًا. كم يتقدم؟',o:['300 مم','900 مم','1200 مم','600 مم'],a:2},{q:'الروبوت ينظر إلى الأمام (0). ينفّذ [turn right 90] ثم [turn left 90]. أين ينظر؟',o:['0 (الأمام)','90','180','270'],a:0},{q:'برنامجك أوقف الروبوت 100 مم بعد الهدف. ما الحل الأذكى؟',o:['ننقص 100 من آخر [drive forward]','نغيّر كل الأرقام','نبدأ من جديد بدون خطة','نضيف [turn]'],a:0}]}]},
 8:{say:'سباق المتاهة! لحديدان 3 أرواح ❤️❤️❤️، وكل لمسة للجدار تأخذ روحًا. ثم مكعب يجب إخراجه، وسائق لا يرى.',tasks:[
- {k:'drive',t:'اخرج من الزقاق',need:'اضغط «ابدأ»، ثم قُد حديدان بالأسهم إلى <b>النجمة الخضراء</b>. لك 3 أرواح: كل لمسة للجدار = روح أقل. اخرج بروح واحدة على الأقل لتربح النجمة.',mz:'a',goal:'clean'},
+ {k:'drive',t:'اخرج من الزقاق',need:'اضغط «ابدأ»، ثم قُد حديدان بالأسهم إلى <b>النجمة الخضراء</b>. كل لمسة للجدار = روح أقل (3 أرواح، وعددها يتغير مع مستواك). اخرج بروح واحدة على الأقل لتربح النجمة.',mz:'a',goal:'clean'},
  {k:'quiz',t:'المكعب والسائق الذي لا يرى',need:'اختر الجواب الصحيح لكل سؤال.',qs:[{q:'ندفع المكعب ثم نستدير يسارًا. لماذا يهرب المكعب؟',o:['لا شيء يمسكه من الجانبين','الروبوت بطيء','المكعب ثقيل','الجدار يجذبه'],a:0},{q:'الدافعة على شكل U: كيف يكون الفراغ بين العارضتين؟',o:['أوسع من المكعب بقليل','أضيق من المكعب','بعرض الروبوت كله','لا فراغ'],a:0},{q:'السائق ظهره إلى المتاهة. أي أمر يقوله المرشد؟',o:['«تقدّم مربعين»','«تقدّم قليلًا»','«أكثر، أكثر!»','«هناك!»'],a:0}]},
  {k:'drive',t:'المتاهة الكبيرة: رقم قياسي',need:'اخرج من المتاهة الكبيرة في <b>أقل من 12 ثانية</b>. كل لمسة للجدار تضيف 3 ثوانٍ.',mz:'b',goal:'fast',bonus:1}]},
 9:{say:'الآن يخرج حديدان وحده، بدون جهاز تحكم. البرنامج هو الخريطة!',tasks:[
@@ -361,16 +365,17 @@ const LIVE=!!API;
 let BOARD=[],lastSync=0,stTimer=null;
 if(!LIVE)S.open=16;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(LIVE&&S.token){clearTimeout(stTimer);stTimer=setTimeout(()=>call('state',{state:{resp:S.resp,at:S.at,best:S.best}}).catch(()=>{}),2500)}};
+ if(LIVE&&S.token){clearTimeout(stTimer);stTimer=setTimeout(()=>call('state',{state:{resp:S.resp,at:S.at,best:S.best,seen:S.seen,sk:S.sk,mast:S.mast,wins:S.wins}}).catch(()=>{}),2500)}};
 async function call(a,x){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a,token:S.token},x||{}))});return r.json()}
 function applySnap(d,withState){S.name=d.nick;S.open=d.open;S.stars=d.stars||{};
  const p={};Object.keys(d.pend||{}).forEach(k=>p[k]=typeof S.pend[k]==='string'?S.pend[k]:1);S.pend=p;BOARD=d.board||[];lastSync=Date.now();
- if(withState&&d.state){S.resp=d.state.resp||{};S.at=d.state.at||{};S.best=d.state.best||{}}
+ if(withState&&d.state){S.resp=d.state.resp||{};S.at=d.state.at||{};S.best=d.state.best||{};if(d.state.seen)S.seen=d.state.seen;if(d.state.sk)S.sk=d.state.sk;if(d.state.mast)S.mast=d.state.mast;if(d.state.wins)S.wins=d.state.wins}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function netErr(){bibo(false,'لا يوجد اتصال بالإنترنت. حاول بعد قليل.')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const total=()=>Object.keys(S.stars).length;
+/* count only stars of tasks that exist (old test data or removed tasks never count) */
+const total=()=>{const cs=curStation();return Object.keys(S.stars).filter(k=>{const [n,i]=k.split('-').map(Number);return L[n]&&L[n].tasks[i]&&n<=cs}).length};
 const lvStars=n=>L[n]?L[n].tasks.filter((_,i)=>S.stars[n+'-'+i]).length:0;
 const SAMPLE=[['صقر الأطلس',21],['نجمة الصحراء',18],['روبو_ياسين',15],['البرق',11],['زيتونة',8]];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -467,15 +472,15 @@ function stationsSvg(l,W){
  let d=`M${pos[0][0]} ${pos[0][1]}`;
  for(let k=1;k<pos.length;k++){const a=pos[k-1],b=pos[k];if(a[1]===b[1])d+=`L${b[0]} ${b[1]}`;else{const side=a[0]>W/2?1:-1;d+=`C${a[0]+side*50} ${a[1]},${b[0]+side*50} ${b[1]},${b[0]} ${b[1]}`}}
  const words=t=>{const w=t.split(' ');if(t.length<=14)return[t];let a='',i=0;while(i<w.length&&(a+w[i]).length<=Math.ceil(t.length/2)+2)a+=(a?' ':'')+w[i++];return[a,w.slice(i).join(' ')]};
- const cur=curStation(),st=list.map((s,k)=>{const n=s[0],[x,y]=pos[k],has=!!L[n],op=has&&n<=S.open,sc=lvStars(n),max=has?L[n].tasks.length:0,lab=words(s[2]);
-  return `<g class="stn ${op?'open':'locked'}" data-n="${n}" tabindex="0" role="button" aria-label="الحصة ${n}: ${esc(s[2])}${op?'':' (مقفلة)'}"><g class="lift">
+ const cur=curStation(),st=list.map((s,k)=>{const n=s[0],[x,y]=pos[k],has=!!L[n],op=has&&n<=cur&&n<=S.open,sc=lvStars(n),max=has?L[n].tasks.length:0,lab=words(s[2]);
+  return `<g class="stn ${op?'open':'locked'}${n===fresh?' fresh':''}" data-n="${n}" tabindex="0" role="button" aria-label="الحصة ${n}: ${esc(s[2])}${op?'':' (مقفلة)'}"><g class="lift">
    ${op?`<polygon class="glow" points="${star8(x,y,40)}" fill="${l.c}" opacity=".18"/>`:''}
    <polygon points="${star8(x,y,33)}" fill="${op?l.c:'var(--plaster)'}" stroke="${op?'#e5a433':'var(--line)'}" stroke-width="3"/>
    <circle cx="${x}" cy="${y}" r="17" fill="${op?'#fffaf0':'var(--card)'}"/>
    ${op?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="19" font-weight="800" fill="#22302d">${n}</text>`:`<use href="#lock" x="${x-10}" y="${y-10}" width="20" height="20" style="color:var(--mut)"/>`}
    ${op?`<text x="${x}" y="${y+52}" text-anchor="middle" font-size="15" fill="#e5a433" letter-spacing="2">${'★'.repeat(sc)}<tspan fill="var(--line)">${'★'.repeat(max-sc)}</tspan></text>`:''}
    ${lab.map((t,j)=>`<text x="${x}" y="${y+(op?72:58)+j*17}" text-anchor="middle" font-size="13.5" font-weight="600" fill="${op?'var(--ink)':'var(--mut)'}">${esc(t)}</text>`).join('')}
-   ${n===cur?`<g class="here"><use href="#bibo" x="${x+22}" y="${y-62}" width="34" height="36"/></g>`:''}
+   ${n===cur?`<g class="hm"><g class="here"><use href="#bibo" x="${x+22}" y="${y-62}" width="34" height="36"/></g></g>`:''}
   </g></g>`}).join('');
  return `<svg class="road" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="${l.c}" stroke-opacity=".35" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/>${st}</svg>`;
 }
@@ -500,7 +505,25 @@ function paintStatus(){if(!S.name)return;
  $('myrk').textContent='#'+(rows.findIndex(r=>r[2])+1);
 }
 /* the station the kid has reached: first open station with stars still to win (bonus not counted), else the last open one */
-function curStation(){for(let n=1;n<=S.open;n++){if(!L[n])continue;if(L[n].tasks.some((t,i)=>!t.bonus&&!S.stars[n+'-'+i]))return n}return Math.min(S.open,Object.keys(L).length)}
+/* a station is finished when every non-bonus task has its star or a screenshot waiting for the teacher */
+function lvDone(n){return !!L[n]&&L[n].tasks.every((t,i)=>t.bonus||S.stars[n+'-'+i]||S.pend[n+'-'+i])}
+/* the kid's furthest open station: one by one, never past what the teacher opened (S.open) */
+function curStation(){const top=Math.min(S.open,Object.keys(L).length);for(let n=1;n<top;n++){if(L[n]&&!lvDone(n))return n}return Math.max(1,top)}
+function reachable(n){return !!L[n]&&n<=S.open&&n<=curStation()}
+let fresh=0;
+function celebrateUnlock(n){const s=document.querySelector(`.stn[data-n="${n}"]`);if(!s){fresh=0;return}
+ const r=s.getBoundingClientRect();scrollTo({top:Math.max(0,r.top+scrollY-innerHeight/2),behavior:RM?'instant':'smooth'});
+ setTimeout(()=>{const lift=s.querySelector('.lift'),hm=s.querySelector('.hm'),c=s.querySelector('circle').getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;
+  s.classList.remove('fresh');fresh=0;
+  if(!RM){const lk=document.createElement('div');lk.className='unlk';lk.innerHTML='<svg width="46" height="46" viewBox="0 0 20 20"><use href="#lock"/></svg>';lk.style.left=(cx-23)+'px';lk.style.top=(cy-23)+'px';$('fx').appendChild(lk);
+   lk.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)'},{transform:'rotate(18deg)'},{transform:'rotate(-12deg)'},{transform:'rotate(0) scale(1.2)',offset:.55},{transform:'translateY(-120px) rotate(40deg) scale(.6)',opacity:0}],{duration:1300,easing:'ease-in'}).onfinish=()=>lk.remove();
+   lift.animate([{transform:'scale(.3) rotate(-90deg)',opacity:0},{transform:'scale(.3) rotate(-90deg)',opacity:0,offset:.45},{transform:'scale(1.3) rotate(20deg)',opacity:1,offset:.8},{transform:'scale(1) rotate(0)'}],{duration:1500,easing:'ease-out'});
+   setTimeout(()=>{burst(cx,cy,34,170);setTimeout(()=>burst(cx,cy,18,90),250)},700);
+   const p=document.querySelector(`.stn[data-n="${n-1}"] circle`);
+   if(p&&hm&&p.ownerSVGElement===s.ownerSVGElement){const q=p.getBoundingClientRect(),dx=q.left-c.left,dy=q.top-c.top;
+    hm.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx}px,${dy}px)`,offset:.5},{transform:`translate(${dx*.5}px,${dy*.5-40}px)`,offset:.75},{transform:'translate(0,0)'}],{duration:2200,easing:'ease-in-out'})}
+   else if(hm)hm.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:1800})}
+  setTimeout(()=>bibo(true,`فُتحت المحطة ${n}! هيا بنا يا ${esc(S.name)}.`),900)},RM?50:650)}
 function scrollToCur(n){const s=document.querySelector(`.stn[data-n="${n||curStation()}"]`);if(!s)return;
  const r=s.getBoundingClientRect();scrollTo({top:Math.max(0,r.top+scrollY-innerHeight/2),behavior:'instant'})}
 document.querySelectorAll('.pop').forEach(p=>{const b=p.querySelector('button');
@@ -524,15 +547,16 @@ addEventListener('scroll',()=>{if(!tintRaf)tintRaf=requestAnimationFrame(tintFro
 function home(){
  $('login').classList.add('hide');$('level').classList.add('hide');$('home').classList.remove('hide');
  $('pmy').classList.remove('hide');$('plb').classList.remove('hide');$('who').classList.remove('hide');$('who').innerHTML=`<svg width="18" height="19" viewBox="0 0 60 64"><use href="#bibo"/></svg><span class="lbl"> ${esc(S.name)} ·</span> خروج`;cheer();
- $('hello').innerHTML=`مرحبًا <b>${esc(S.name)}</b>! أنا حديدان. أريد أن أصبح <b>معلّمًا</b> مثل حِرفيي المغرب. ساعدني في كل محطة، وكل نجمة تقرّبني من اللقب. المحطات المفتوحة: <b>${S.open}</b>. أنت الآن عند المحطة <b>${curStation()}</b>.`;
+ $('hello').innerHTML=`مرحبًا <b>${esc(S.name)}</b>! أنا حديدان. أريد أن أصبح <b>معلّمًا</b> مثل حِرفيي المغرب. ساعدني في كل محطة، وكل نجمة تقرّبني من اللقب. أنت الآن عند المحطة <b>${curStation()}</b>. أنهِ تمارينها لتفتح المحطة التالية.`;
+ const c=curStation();if(!S.seen||S.seen>c)S.seen=c;if(c>S.seen){fresh=c;S.seen=c;save()}
  drawBoard();
- scrollToCur();tintFromScroll();
+ scrollToCur(fresh?c-1:0);tintFromScroll();if(fresh){const f=fresh;setTimeout(()=>celebrateUnlock(f),80)}
 }
 $('who').onclick=()=>{S.name='';S.token='';save();showLogin()};
 $('board').addEventListener('click',e=>{const s=e.target.closest('.stn');if(s)stationClick(+s.dataset.n)});
 $('board').addEventListener('keydown',e=>{const s=e.target.closest('.stn');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stationClick(+s.dataset.n)}});
-function stationClick(n){if(L[n]&&n<=S.open)return openLevel(n);
- ov(`<h3>المحطة ${n} مقفلة</h3><p>${L[n]?'تُفتح بعد أن ننجزها في القسم.':'تحديات هذه المحطة قادمة في الأسابيع القادمة.'}</p><button class="b1" id="ovx">حسنًا</button>`);$('ovx').onclick=close}
+function stationClick(n){if(reachable(n))return openLevel(n);const c=curStation();
+ ov(`<h3>المحطة ${n} مقفلة</h3><p>${L[n]&&n<=S.open?`أنهِ المحطة <b>${c}</b> أولًا (كل تمارينها، بدون التحدي الإضافي)، فتُفتح المحطات واحدة بعد الأخرى.`:L[n]?'تُفتح بعد أن ننجزها في القسم.':'تحديات هذه المحطة قادمة في الأسابيع القادمة.'}</p><button class="b1" id="ovx">حسنًا</button>`);$('ovx').onclick=close}
 
 /* ---------- level view: one exercise per screen ---------- */
 const KIND={tap:['رسم تفاعلي','game'],sort:['لعبة','game'],quiz:['أسئلة',''],vr:['VEXcode VR','vr'],teach:['VEXcode VR + صورة','vr'],grid:['لعبة','game'],order:['لعبة','game'],sticks:['جهاز تحكم','game'],dial:['رسم تفاعلي','game'],ruler:['رسم تفاعلي','game'],poly:['رسم تفاعلي','game'],drive:['لعبة','game'],bump:['رسم تفاعلي','game'],sense:['رسم تفاعلي','game'],hand:['رسم تفاعلي','game'],color:['لعبة','game'],pusher:['محاكاة','game'],led:['لعبة','game']};
@@ -556,52 +580,98 @@ function openLevel(n){
   ${VXN[n]?`<a class="vexl" href="${VXA}${encodeURIComponent(VXN[n][1])}.pdf" target="_blank" rel="noopener" title="الدرس الذي قمنا به في القسم، من موقع VEX"><b>درس VEX</b><small>«${VXN[n][0]}»</small></a>`:''}
   <div class="dots" id="dots" role="tablist" aria-label="تمارين المحطة"></div></div>
   ${learnHtml(n)}
-  ${lv.tasks.map((t,i)=>{const k=KIND[t.k],id=n+'-'+i;return `<section class="task ${t.bonus?'bonus':k[1]} ${t.k==='quiz'?'wide':''} hide" id="t${i}" role="tabpanel"><div class="th"><span class="kind">${t.bonus?'تحدي إضافي':k[0]}</span><h3>${t.t}</h3><span class="lives" id="lv${i}"></span><span class="got ${S.stars[id]?'':'no'}" id="g${i}" aria-label="نجمة">${S.stars[id]?'★':S.pend[id]?'⏳':'★'}</span></div>
+  ${lv.tasks.map((t,i)=>{const k=KIND[t.k],id=n+'-'+i;return `<section class="task ${t.bonus?'bonus':k[1]} ${t.k==='quiz'?'wide':''} hide" id="t${i}" role="tabpanel"><div class="th"><span class="kind">${t.bonus?'تحدي إضافي':k[0]}</span><h3>${t.t}</h3><span id="lq${i}"></span><span class="lives" id="lv${i}"></span><span class="got ${S.stars[id]?'':'no'}" id="g${i}" aria-label="نجمة">${S.stars[id]?'★':S.pend[id]?'⏳':'★'}</span></div>
    <div class="side"><div class="need"><b>المطلوب:</b> ${t.need||''}</div>${t.tip?`<div class="tip"><b>تذكّر:</b> ${t.tip.replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</div>`:''}<div id="sx${i}"></div><div class="fb" id="f${i}"></div></div><div class="play" id="b${i}"></div></section>`}).join('')}
   <div class="nav"><button class="b2" id="prev">→ <span class="lbl">التمرين </span>السابق</button><span id="pos" class="note"></span><button class="b1" id="next">التمرين التالي ←</button></div></div>`;
  LV={n,cur:S.at[n]==null?(LEARN[n]?-1:0):Math.min(S.at[n],lv.tasks.length-1)};
- lv.tasks.forEach((t,i)=>{INIT[t.k](n,i,t);paintLives(n,i,t);if(RS(n,i).lost&&!S.stars[n+'-'+i])lostView(n,i,t)});
+ lv.tasks.forEach((t0,i)=>{const t=TX(n,i,t0);INIT[t.k](n,i,t);paintLives(n,i,t);if(RS(n,i).lost&&(!S.stars[n+'-'+i]||ADAPT(t)))lostView(n,i,t)});
  $('prev').onclick=()=>show(LV.cur-1);$('next').onclick=()=>LV.cur>=lv.tasks.length-1?goHome():show(LV.cur+1);
  $('dots').onclick=e=>{const d=e.target.closest('[data-i]');if(d)show(+d.dataset.i)};
  show(LV.cur);scrollTo(0,0);
 }
 function paintDots(){if(!LV)return;const n=LV.n,T=L[n].tasks;
- $('dots').innerHTML=(LEARN[n]?`<button class="dot ${LV.cur===-1?'on':''}" data-i="-1" role="tab" aria-selected="${LV.cur===-1}" aria-label="ما تعلّمناه"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="${LV.cur===-1?'var(--card)':'#13715b'}" stroke="${LV.cur===-1?'#c0532d':'#0d5745'}" stroke-width="${LV.cur===-1?4:2}"/><path d="M19 21h9q2 0 2 2v17q0-2-2-2h-9zM41 21h-9q-2 0-2 2v17q0-2 2-2h9z" fill="${LV.cur===-1?'#13715b':'#fff'}"/></svg></button>`:'')+T.map((t,i)=>{const got=S.stars[n+'-'+i],on=i===LV.cur;return `<button class="dot ${on?'on':''}" data-i="${i}" role="tab" aria-selected="${on}" aria-label="التمرين ${i+1}${got?' (ربحت نجمته)':''}"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="${got?'#e5a433':on?'var(--card)':'var(--plaster)'}" stroke="${on?'#c0532d':got?'#a8730f':'var(--line)'}" stroke-width="${on?4:2}"/><text x="30" y="38" text-anchor="middle" font-size="21" font-weight="800" fill="${got?'#fff':'var(--ink)'}">${got?'★':i+1}</text></svg></button>`}).join('')}
+ $('dots').innerHTML=(LEARN[n]?`<button class="dot ${LV.cur===-1?'on':''}" data-i="-1" role="tab" aria-selected="${LV.cur===-1}" aria-label="ما تعلّمناه"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="${LV.cur===-1?'var(--card)':'#13715b'}" stroke="${LV.cur===-1?'#c0532d':'#0d5745'}" stroke-width="${LV.cur===-1?4:2}"/><path d="M19 21h9q2 0 2 2v17q0-2-2-2h-9zM41 21h-9q-2 0-2 2v17q0-2 2-2h9z" fill="${LV.cur===-1?'#13715b':'#fff'}"/></svg></button>`:'')+T.map((t,i)=>{const got=S.stars[n+'-'+i],on=i===LV.cur;return `<button class="dot ${on?'on':''}" data-i="${i}" role="tab" aria-selected="${on}" aria-label="التمرين ${i+1}${got?' (ربحت نجمته)':''}"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="${star8(30,30,28)}" fill="${got?'#e5a433':on?'var(--card)':'var(--plaster)'}" stroke="${on?'#c0532d':got?'#a8730f':'var(--line)'}" stroke-width="${on?4:2}"/><text x="30" y="38" text-anchor="middle" font-size="21" font-weight="800" fill="${got?'#fff':'var(--ink)'}">${got?'★':i+1}</text>${S.mast?.[n+'-'+i]?'<circle cx="48" cy="12" r="10" fill="#7a4fa3" stroke="#fff" stroke-width="2"/><text x="48" y="17" text-anchor="middle" font-size="13" fill="#fff">✦</text>':''}</svg></button>`}).join('')}
 function show(k){const T=L[LV.n].tasks,lo=LEARN[LV.n]?-1:0;if(k<lo||k>=T.length)return;LV.cur=k;S.at[LV.n]=k;save();
  T.forEach((_,i)=>$('t'+i).classList.toggle('hide',i!==k));if($('tL'))$('tL').classList.toggle('hide',k!==-1);
  $('pos').textContent=k<0?'تذكير قبل التمارين':`التمرين ${k+1} من ${T.length}`;$('prev').disabled=k===lo;
  $('next').innerHTML=k<0?'ابدأ <span class="lbl">التمارين </span>←':k===T.length-1?'إنهاء<span class="lbl">: رجوع إلى الخريطة</span> ←':'<span class="lbl">التمرين </span>التالي ←';paintDots();
  if(!RM)$(k<0?'tL':'t'+k).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250})}
-function goHome(){const back=LV&&LV.n;LV=null;if(LIVE&&S.token&&Date.now()-lastSync>60000)call('sync').then(d=>{if(d.ok){applySnap(d);cheer();if(!$('home').classList.contains('hide'))drawBoard()}}).catch(()=>{});document.body.classList.remove('inlevel');$('backbtn').classList.add('hide');$('lvchip').classList.add('hide');home();scrollToCur(back)}
+function goHome(){const back=LV&&LV.n;LV=null;if(LIVE&&S.token&&Date.now()-lastSync>60000)call('sync').then(d=>{if(d.ok){applySnap(d);cheer();if(!$('home').classList.contains('hide'))drawBoard()}}).catch(()=>{});document.body.classList.remove('inlevel');$('backbtn').classList.add('hide');$('lvchip').classList.add('hide');home();if(!fresh)scrollToCur(back)}
 $('backbtn').onclick=goHome;
 
-const win=(n,i,msg)=>{const had=S.stars[n+'-'+i];award(n,i);const g=$('g'+i);g.textContent='★';g.classList.remove('no');paintDots();if(!had){flyStar(g);bibo(true,pick(['نجمة جديدة!','تبارك الله! نجمة!','واو! ربحت نجمة!']))}return `<span class="fb ok">${msg||'أحسنت! ربحت نجمة.'}</span>`};
-const fb=(i,h,quiet)=>{const f=$('f'+i);f.innerHTML=h;if(quiet||typeof h!=='string')return;if(h.includes('fb bad')){shake(f);bibo(false)}else if(h.includes('fb ok')&&!h.includes('ربحت')){pop(f.firstChild);bibo(true)}};
+const win=(n,i,msg)=>{const had=S.stars[n+'-'+i],t=L[n].tasks[i],extra=roundWin(n,i,t);award(n,i);const g=$('g'+i);g.textContent='★';g.classList.remove('no');paintDots();RUN=0;if(!had){flyStar(g);bibo(true,pick(['نجمة جديدة!','تبارك الله! نجمة!','واو! ربحت نجمة!']))}else if(extra)bibo(true,S.mast?.[n+'-'+i]&&extra.includes('✦')?'✦ علامة الحِرفي!':extra.replace(/<[^>]+>/g,'').split(/[.!]/)[0]+'!');if(ADAPT(t))setTimeout(()=>{const f=$('f'+i);if(f&&!$('ag'+i)&&S.stars[n+'-'+i]){f.insertAdjacentHTML('beforeend',agBtn(n,i,t));$('ag'+i).onclick=()=>retryTask(n,i,t)}},1500);return `<span class="fb ok">${msg||'أحسنت! ربحت نجمة.'}</span>${extra?`<p class="cheer">${extra}</p>`:''}`};
+const fb=(i,h,quiet)=>{const f=$('f'+i);f.innerHTML=h;if(quiet||typeof h!=='string')return;if(h.includes('fb bad')){shake(f)}else if(h.includes('fb ok')&&!h.includes('ربحت')){pop(f.firstChild);RUN++;bibo(true,pick(MSG.step[Math.min(3,RUN-1)]))}};
 /* mistakes allowed per round, before the star is lost for this round */
 const LIM={quiz:1,bump:0,dial:1,ruler:1,sticks:2,tap:1,sort:2,sense:2,hand:2};
-const limOf=t=>t.lim!=null?t.lim:LIM[t.k];
+const limOf=t=>{const b=t.lim!=null?t.lim:LIM[t.k];if(b==null||t.bonus)return b;const l=skill(t.k);return Math.max(0,b+(l===1?1:l===3?-1:0))};
 const lantern=on=>`<svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><path d="M7 2h6l1 3H6z" fill="${on?'#a8730f':'var(--line)'}"/><path d="M4 6h12l2 12H2z" fill="${on?'#e5a433':'var(--plaster)'}" stroke="${on?'#a8730f':'var(--line)'}"/><path d="M8 9h4v7H8z" fill="${on?'#fff3c4':'var(--card)'}"/><path d="M3 19h14l-2 4H5z" fill="${on?'#a8730f':'var(--line)'}"/></svg>`;
-function paintLives(n,i,t){const el=$('lv'+i);if(!el)return;const lim=limOf(t);if(lim==null||S.stars[n+'-'+i]){el.innerHTML='';return}
+function paintLives(n,i,t){paintLv(n,i,t);const el=$('lv'+i);if(!el)return;const lim=limOf(t);if(lim==null||(S.stars[n+'-'+i]&&!ADAPT(t))){el.innerHTML='';return}
  const left=Math.max(0,lim-(RS(n,i).miss||0));
- el.innerHTML=lim?`${Array.from({length:lim},(_,k)=>lantern(k<left)).join('')}<span>${lim===1?'خطأ واحد مسموح':'خطآن مسموحان'}</span>`:'<span>بدون خطأ</span>';
+ el.innerHTML=lim?`${Array.from({length:lim},(_,k)=>lantern(k<left)).join('')}<span>${lim===1?'خطأ واحد مسموح':lim===2?'خطآن مسموحان':lim+' أخطاء مسموحة'}</span>`:'<span>بدون خطأ</span>';
  el.title='إذا تجاوزت الأخطاء المسموحة، تعيد الجولة لتربح النجمة'}
-function miss(n,i,t,msg){const r=RS(n,i),lim=limOf(t);
- if(S.stars[n+'-'+i]||lim==null){fb(i,bad(msg));return false}
+function miss(n,i,t,msg){const r=RS(n,i),lim=limOf(t),cheer=nearMiss(n,i,t);
+ if((S.stars[n+'-'+i]&&!ADAPT(t))||lim==null){fb(i,bad(msg));bibo(false,cheer);return false}
  r.miss=(r.miss||0)+1;save();paintLives(n,i,t);
- if(r.miss>lim){r.lost=1;save();lostView(n,i,t);return true}
- fb(i,bad(msg+' <small>(بقي لك '+(lim-r.miss===0?'صفر أخطاء':'خطأ واحد')+')</small>'));return false}
+ if(r.miss>lim){r.lost=1;const dn=lvMove(t,-1);r.down=dn;save();lostView(n,i,t);return true}
+ const left=lim-r.miss;fb(i,bad(msg+' <small>(بقي لك '+(left===0?'صفر أخطاء':left===1?'خطأ واحد':left+' أخطاء')+')</small>'));bibo(false,cheer);return false}
 function lostView(n,i,t){$('b'+i).classList.add('lost');$('sx'+i).classList.add('lost');
- fb(i,`<div class="lostbox"><b>انتهت هذه الجولة.</b> أخطأت أكثر من المسموح، فلن تربح النجمة هذه المرة. راجع «ما تعلّمناه» ثم أعد بهدوء${t.k==="quiz"?": ترتيب الأجوبة يتغير":""}.<div class="row"><button class="b1" id="re${i}">أعد المحاولة</button><button class="b3" id="rl${i}">ما تعلّمناه</button></div></div>`);
- shake($('f'+i));bibo(false,'لا بأس، نتعلم من الخطأ!');
+ const r=RS(n,i);fb(i,`<div class="lostbox"><b>انتهت هذه الجولة.</b> أخطأت أكثر من المسموح${S.stars[n+'-'+i]?'. نجمتك محفوظة، لكن هذه الجولة لا تُحسب':'، فلن تربح النجمة هذه المرة'}. راجع «ما تعلّمناه» ثم أعد بهدوء${t.k==="quiz"?": ترتيب الأجوبة يتغير":GEN[t.k]?": ستأتيك ألغاز جديدة":""}.${r.down?` <br>سنجرب خطوة أصغر: المستوى صار <b>«${LVN[r.down]}»</b>${limOf(t)>0?' مع خطأ إضافي مسموح':''}. أنت قادر!`:''}<div class="row"><button class="b1" id="re${i}">أعد المحاولة</button><button class="b3" id="rl${i}">ما تعلّمناه</button></div></div>`);
+ shake($('f'+i));bibo(false,pick(MSG.lost));
  $('re'+i).onclick=()=>retryTask(n,i,t);$('rl'+i).onclick=()=>show(-1)}
-function retryTask(n,i,t){delete S.resp[n+'-'+i];save();const b=$('b'+i);b.className='play';b.innerHTML='';$('sx'+i).className='';$('sx'+i).innerHTML='';fb(i,'',1);INIT[t.k](n,i,t);paintLives(n,i,t)}
+function retryTask(n,i,t){const wl=!!RS(n,i).lost;delete S.resp[n+'-'+i];if(wl)RS(n,i).wasLost=1;save();t=TX(n,i,L[n].tasks[i]);const b=$('b'+i);b.className='play';b.innerHTML='';$('sx'+i).className='';$('sx'+i).innerHTML='';fb(i,'',1);INIT[t.k](n,i,t);paintLives(n,i,t)}
 const bad=t=>`<span class="fb bad">${t}</span>`,good=t=>`<span class="fb ok">${t}</span>`;
-const doneMsg=(n,i)=>{if(S.stars[n+'-'+i])fb(i,good('أنجزت هذا التمرين وربحت نجمته. يمكنك اللعب مرة أخرى.'),1)};
+const agBtn=(n,i,t)=>`<div><button class="b3" id="ag${i}" style="margin-top:6px">${S.mast?.[n+'-'+i]?'العب جولة جديدة':skill(t.k)===3?'جولة جديدة «صعب» نحو علامة الحِرفي ✦':'جولة جديدة: اربحها بدون خطأ ليصعد مستواك'}</button></div>`;
+const doneMsg=(n,i)=>{if(!S.stars[n+'-'+i])return;const t=L[n].tasks[i],id=n+'-'+i;
+ if(!ADAPT(t)){fb(i,good('أنجزت هذا التمرين وربحت نجمته. يمكنك اللعب مرة أخرى.'),1);return}
+ fb(i,`<span class="fb ok">ربحت نجمة هذا التمرين${S.mast?.[id]?' و<b>علامة الحِرفي ✦</b>':''}.</span> ${agBtn(n,i,t)}`,1);
+ $('ag'+i).onclick=()=>retryTask(n,i,t)};
 const SX=(i,h)=>{$('sx'+i).innerHTML=h};
+
+/* ---------- levels that follow each kid (easy / normal / hard per game type) ----------
+   level up after a round won with no mistake, down after a lost round. Hard rounds won with no mistake = «حِرفي» mark. */
+const LVN=['','سهل','عادي','صعب'];
+const skill=k=>{S.sk=S.sk||{};return S.sk[k]||2};
+const ADAPT=t=>!t.bonus&&(t.k in LIM||t.k in GEN||t.k==='drive');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* puzzles made fresh every round, sized by level */
+const GEN={
+ ruler:(l)=>{const qs=[];for(let q=0;q<4;q++){let ok=false,cmds,pos;while(!ok){const m=l===1?rnd(1,2):l===2?rnd(2,3):rnd(3,4);cmds=[];pos=0;ok=true;
+   for(let c=0;c<m;c++){const back=c>0&&(l>1||Math.random()<.35)&&Math.random()<.5,d=100*rnd(1,l===3?7:5),to=pos+(back?-d:d);if(to<0||to>1000){ok=false;break}cmds.push([back?'reverse':'forward',d]);pos=to}
+   if(ok&&qs.some(x=>x[1]===pos&&x[0].length===cmds.length))ok=false}qs.push([cmds,pos])}return{qs}},
+ dial:(l)=>{const qs=[];for(let q=0;q<4;q++){const m=l===1?rnd(1,2):l===2?rnd(2,4):rnd(4,6),bl=[];let a=0;
+   for(let c=0;c<m;c++){const r=Math.random()<.5,d=l===1?90:pick([90,90,45,180]);bl.push(`turn ${r?'right':'left'} ${d}`);a+=r?d:-d}qs.push([bl,((a%360)+360)%360])}return{qs}},
+ sense:(l)=>{const w=l===1?70:l===2?45:28,rounds=[];for(let q=0;q<3;q++){const nc=l===1?1:l===2?rnd(1,2):3,min=10*rnd(2,l===1?15:20),max=min+w,cubes=[];
+   for(let c=0;c<nc;c++)cubes.push(10*rnd(Math.ceil((max+120)/10),120));
+   rounds.push({cubes,min,max,say:`${nc>1?`نفس البرنامج في ${nc===2?'ممرين':'3 ممرات'}، والمكعب في مكان مختلف كل مرة. `:'أوقف حديدان قبل المكعب. '}الفجوة بين <b>${min} و ${max} مم</b>.`})}return{rounds}}};
+/* the task as played: generated puzzles are kept in the saved answers so a reload shows the same round */
+/* the first round at the normal level uses the class programs written for the station; later rounds are new */
+function TX(n,i,t){if(!GEN[t.k]||t.bonus)return t;const r=RS(n,i),id=n+'-'+i,l=skill(t.k);S.g1=S.g1||{};
+ if(!r.gen||r.gl!==l&&!r.j){r.gen=l===2&&!S.g1[id]?{}:GEN[t.k](l,t);r.gl=l;S.g1[id]=1;save()}return Object.assign({},t,r.gen)}
+const MSG={
+ step:[['صحيح!','أحسنت!','برافو!'],['اثنان متتاليان! واصل.','أنت في الطريق الصحيح!'],['3 متتالية! أنت مركّز اليوم 🔥','سلسلة رائعة! واصل!'],['سلسلة نارية! لا شيء يوقفك 🔥','مهندس حقيقي!']],
+ oops:['لا بأس، كل مهندس يخطئ ثم يصلح.','الخطأ يعلّمنا. انظر جيدًا ماذا حدث.','قريب! غيّر شيئًا واحدًا وجرّب.','خذ نفسًا واقرأ المطلوب مرة أخرى.'],
+ oops2:['خطآن في هذه الجولة. اقرأ «تذكّر» أو ارجع إلى «ما تعلّمناه».','بهدوء: نفّذ البرنامج في رأسك خطوة خطوة.'],
+ clean:['بدون أي خطأ! 👏','جولة نظيفة تمامًا! تبارك الله.','ولا خطأ واحد! أنت جاهز لأصعب.'],
+ messy:['ربحتها رغم الأخطاء: هذه هي المثابرة!','صبرت وربحت. المرة القادمة بخطأ أقل؟'],
+ comeback:['رجعت بعد الخسارة وربحت! هذا ما يفعله المهندسون.','لم تستسلم، وها هي النجمة!'],
+ lost:['لا بأس، نتعلم من الخطأ!','الجولة القادمة لك!','حتى أبطال الروبوتات يعيدون المحاولة.']};
+let RUN=0;
+function lvChip(t){const l=skill(t.k);return `<span class="lvl l${l}" title="المستوى يتغير حسب نتائجك: جولة بدون خطأ ترفعه، وجولة خاسرة تخفّضه">${'▮'.repeat(l)}<i>${'▮'.repeat(3-l)}</i> ${LVN[l]}</span>`}
+function paintLv(n,i,t){const e=$('lq'+i);if(e)e.innerHTML=ADAPT(t)?lvChip(t):''}
+function lvMove(t,d){if(!ADAPT(t))return 0;S.sk=S.sk||{};const a=skill(t.k),b=Math.max(1,Math.min(3,a+d));if(a===b)return 0;S.sk[t.k]=b;save();return b}
+/* round finished with a win: pick words that fit how it went */
+function roundWin(n,i,t){const r=RS(n,i),id=n+'-'+i,mk=r.mk||0,was=skill(t.k);let m='';
+ if(r.done)return '';r.done=1;
+ if(mk===0){m=pick(MSG.clean);if(ADAPT(t)&&was===3&&!S.mast?.[id]){S.mast=S.mast||{};S.mast[id]=1;m+=' <b>✦ إتقان حِرفي!</b> ربحت علامة الحِرفي لهذا التمرين.'}
+  const up=lvMove(t,1);if(up)m+=` المستوى صار <b>«${LVN[up]}»</b>: ${up===3?'أخطاء أقل مسموحة وألغاز أطول. أنت قدّها!':'ألغاز أطول قليلًا.'}`}
+ else m=r.wasLost?pick(MSG.comeback):pick(MSG.messy);
+ S.wins=(S.wins||0)+1;save();paintLv(n,i,t);return m}
+function nearMiss(n,i,t){const r=RS(n,i);r.mk=(r.mk||0)+1;RUN=0;save();return r.mk>=2?pick(MSG.oops2):pick(MSG.oops)}
+
 const INIT={};
 
 /* quiz: a wrong answer turns red; once the right one is picked the question locks. Answers are remembered */
-INIT.quiz=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.ok=r.ok||{};r.bad=r.bad||{};if(!r.ord){r.ord=t.qs.map(q=>q.o.map((_,k)=>k).sort(()=>.5-Math.random()));save()}
+INIT.quiz=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.ok=r.ok||{};r.bad=r.bad||{};if(!r.ord){const easy=skill('quiz')===1&&!t.bonus;r.ord=t.qs.map(q=>{let o=q.o.map((_,k)=>k).sort(()=>.5-Math.random());if(easy&&o.length>3){const w=o.find(k=>k!==q.a);o=o.filter(k=>k!==w)}return o});save()}
  b.classList.add('ptop');
  b.innerHTML=t.qs.map((q,j)=>`<div class="qq"><p><b>${j+1}.</b> ${esc(q.q).replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</p><div class="opts" id="o${i}_${j}">${r.ord[j].map(k=>[q.o[k],k]).map(([o,k])=>`<button data-j="${j}" data-k="${k}">${esc(o).replace(/\[([^\]]+)\]/g,'<bdi dir="ltr" class="code">$1</bdi>')}</button>`).join('')}</div></div>`).join('');
  const paint=j=>{const box=$('o'+i+'_'+j),ok=r.ok[j],bd=r.bad[j]||[];box.classList.toggle('done',ok!=null);
@@ -800,7 +870,7 @@ INIT.poly=(n,i,t)=>{const b=$('b'+i),r=RS(n,i);r.g=r.g||0;
   else fb(i,bad(closed?'شكل مغلق جميل، لكنه ليس المطلوب.':'الشكل لم يُغلق. ابحث عن الزاوية: 360 مقسومة على...؟'))}};
 
 /* drive the medina maze */
-INIT.drive=(n,i,t)=>{const MAZE=MAZES[t.mz],b=$('b'+i),C=40,H=MAZE.length,W=MAZE[0].length;let x,y,t0=0,bumps=0,run=false,tick;const bk=t.mz,LV=t.goal==='clean';const sb=()=>$('bp'+i).textContent=LV?'❤️'.repeat(Math.max(0,3-bumps))||'0':bumps;
+INIT.drive=(n,i,t)=>{const MAZE=MAZES[t.mz],b=$('b'+i),C=40,H=MAZE.length,W=MAZE[0].length;let x,y,t0=0,bumps=0,run=false,tick;const bk=t.mz,LV=t.goal==='clean',HP=()=>3+(skill('drive')===1?1:skill('drive')===3?-1:0);const sb=()=>$('bp'+i).textContent=LV?'❤️'.repeat(Math.max(0,HP()-bumps))||'0':bumps;
  SX(i,`<div class="row"><button class="b1" id="go${i}">ابدأ</button><span>الوقت: <b id="tm${i}" dir="ltr">0.0</b> ث · ${t.goal==='clean'?'أرواح':'لمسات'}: <b id="bp${i}">0</b></span></div><p class="m0" id="rec${i}">${S.best[bk]?`رقمك القياسي: <b>${S.best[bk].toFixed(1)}</b> ث`:'لا رقم قياسي بعد.'}</p><p class="note m0">استعمل أسهم لوحة المفاتيح أو الأزرار.</p>`);
  b.innerHTML=`<svg class="big" viewBox="0 0 ${W*C} ${H*C}" width="${Math.min(W*C,480)}" id="s${i}"></svg>
  <div class="pad"><span></span><button data-m="0" aria-label="أعلى">↑</button><span></span><button data-m="3" aria-label="يسار">←</button><button data-m="2" aria-label="أسفل">↓</button><button data-m="1" aria-label="يمين">→</button></div>`;
@@ -812,11 +882,11 @@ INIT.drive=(n,i,t)=>{const MAZE=MAZES[t.mz],b=$('b'+i),C=40,H=MAZE.length,W=MAZE
  const reset=()=>{y=MAZE.findIndex(row=>row.includes('S'));x=MAZE[y].indexOf('S');bumps=0;sb();$('tm'+i).textContent='0.0';draw()};reset();doneMsg(n,i);
  const el=()=>(performance.now()-t0)/1000+bumps*3;
  const move=m=>{if(!run)return;const nx=x+DX[m],ny=y+DY[m],ch=MAZE[ny]?.[nx];
-  if(!ch||ch==='#'){bumps++;sb();shake($('s'+i));if(LV&&bumps>=3){run=false;clearInterval(tick);fb(i,bad('انتهت الأرواح الثلاث! قُد ببطء قبل المنعطفات، ثم اضغط «ابدأ» من جديد.'))}return}
+  if(!ch||ch==='#'){bumps++;RS(n,i).mk=bumps;sb();shake($('s'+i));if(LV&&bumps>=HP()){run=false;clearInterval(tick);const dn=lvMove(t,-1);fb(i,bad('انتهت الأرواح! قُد ببطء قبل المنعطفات، ثم اضغط «ابدأ» من جديد.'+(dn?` المستوى صار «${LVN[dn]}»: روح إضافية لك.`:'')));bibo(false,pick(MSG.lost))}return}
   x=nx;y=ny;draw();if(ch==='E'){run=false;clearInterval(tick);const s=el();$('tm'+i).textContent=s.toFixed(1);if(!S.best[bk]||s<S.best[bk]){S.best[bk]=s;save();$('rec'+i).innerHTML=`رقمك القياسي: <b>${s.toFixed(1)}</b> ث`}
-   const ok=(t.goal==='clean'&&bumps<=2)||(t.goal==='fast'&&s<12);
+   const ok=(t.goal==='clean'&&bumps<HP())||(t.goal==='fast'&&s<12);
    fb(i,ok?win(n,i,`خرجت في ${s.toFixed(1)} ث! ربحت نجمة.`):bad(`خرجت في ${s.toFixed(1)} ث مع ${bumps} لمسات. حاول مرة أخرى!`))}};
- $('go'+i).onclick=()=>{reset();run=true;t0=performance.now();fb(i,'',1);clearInterval(tick);tick=setInterval(()=>{if(run)$('tm'+i).textContent=el().toFixed(1)},100);b.querySelector('.pad button').focus()};
+ $('go'+i).onclick=()=>{reset();const rr=RS(n,i);rr.mk=0;delete rr.done;run=true;t0=performance.now();fb(i,'',1);clearInterval(tick);tick=setInterval(()=>{if(run)$('tm'+i).textContent=el().toFixed(1)},100);b.querySelector('.pad button').focus()};
  b.querySelector('.pad').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m!=null)move(+m)};
  $('t'+i).onkeydown=e=>{const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(m!=null&&run){e.preventDefault();move(m)}}};
 
