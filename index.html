@@ -54,6 +54,8 @@ button.chip{color:#fff}
 .lb .rk{width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
 .lb li.me{background:color-mix(in srgb,var(--saff) 22%,transparent);border-radius:12px}
 .lb .n{flex:1}.lb .s{font-weight:800;white-space:nowrap}
+.mchip{display:inline-block;background:#7a4fa3;color:#fff;border-radius:999px;padding:0 7px;font-size:12.5px;font-weight:800;margin-inline-start:6px;line-height:20px}.mchip:empty{display:none}.mchip.big{font-size:16px;line-height:26px;padding:0 10px;margin:0}
+.mrow{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:14px}
 .note{font-size:13px;color:var(--mut)}
 .medal{display:flex;gap:12px;align-items:center}.medal h3{font-size:26px}
 .bar{height:14px;border-radius:999px;background:var(--plaster);overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--saff),var(--terra));border-radius:999px}
@@ -232,7 +234,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  <button class="chip hide" id="backbtn">→ <span class="lbl">رجوع إلى </span>الخريطة</button>
  <span class="chip hide" id="lvchip"></span>
  <button class="chip hide" id="who"></button>
- <div class="pop hide" id="pmy"><button class="chip st" id="mybtn" aria-expanded="false" aria-controls="rank"><span id="mymed"></span><span class="stt"><b id="mytl"></b><span class="mini"><i id="mybar"></i></span></span><b id="tot">0</b>&nbsp;★</button>
+ <div class="pop hide" id="pmy"><button class="chip st" id="mybtn" aria-expanded="false" aria-controls="rank"><span id="mymed"></span><span class="stt"><b id="mytl"></b><span class="mini"><i id="mybar"></i></span></span><b id="tot">0</b>&nbsp;★<span id="totm" class="mchip"></span></button>
   <div class="panel"><div class="card" id="rank"></div></div></div>
  <div class="pop hide" id="plb"><button class="chip" id="lbbtn" aria-expanded="false" aria-controls="lbp"><svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><path d="M16 8h28v14a14 14 0 0 1-28 0z" fill="#e5a433"/><path d="M16 12H7q0 14 11 15M44 12h9q0 14-11 15" stroke="#e5a433" stroke-width="4" fill="none"/><rect x="26" y="36" width="8" height="10" fill="#e5a433"/><rect x="18" y="46" width="24" height="7" rx="2" fill="#e5a433"/></svg><span class="lbl"> الترتيب</span> <b id="myrk"></b></button>
   <div class="panel"><div class="card lb" id="lbp"><h3>لوحة الأبطال</h3><ol id="lb"></ol>
@@ -375,9 +377,11 @@ function netErr(){bibo(false,'لا يوجد اتصال بالإنترنت. حا�
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 /* count only stars of tasks that exist (old test data or removed tasks never count) */
+const mOf=n=>L[n]?L[n].tasks.filter((t,i)=>S.mast?.[n+'-'+i]).length:0;
+const totalM=()=>{const cs=curStation();return Object.keys(S.mast||{}).filter(k=>{const [n,i]=k.split('-').map(Number);return L[n]&&L[n].tasks[i]&&n<=cs}).length};
 const total=()=>{const cs=curStation();return Object.keys(S.stars).filter(k=>{const [n,i]=k.split('-').map(Number);return L[n]&&L[n].tasks[i]&&n<=cs}).length};
 const lvStars=n=>L[n]?L[n].tasks.filter((_,i)=>S.stars[n+'-'+i]).length:0;
-const SAMPLE=[['صقر الأطلس',21],['نجمة الصحراء',18],['روبو_ياسين',15],['البرق',11],['زيتونة',8]];
+const SAMPLE=[['صقر الأطلس',21,1],['نجمة الصحراء',18,4],['روبو_ياسين',15,0],['البرق',11,2],['زيتونة',8,0]];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- drawing helpers ---------- */
@@ -442,7 +446,7 @@ function bibo(happy,text){const t=$('toast');clearTimeout(toastT);
  toastT=setTimeout(()=>{t.innerHTML=''},2600)}
 function shake(el){if(!RM&&el&&el.animate)el.animate([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(9px)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:380})}
 function pop(el){if(RM||!el)return;el.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:350});const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,8,60)}
-function cheer(){$('tot').textContent=total();paintStatus()}
+function cheer(){$('tot').textContent=total();const m=totalM();$('totm').textContent=m?m+' ✦':'';paintStatus()}
 function award(n,i){if(S.stars[n+'-'+i])return;const before=titleOf(total());S.stars[n+'-'+i]=1;save();cheer();
  if(LIVE)call('star',{id:n+'-'+i}).then(d=>{if(d.ok){applySnap(d);cheer()}}).catch(netErr);const k=titleOf(total());
  if(k>before)setTimeout(()=>{ov(`<div class="party">${medalSvg(k,120)}<h3>مبروك! أصبحت «${TITLES[k][0]}»</h3><p>${TITLES[k][3]}. ${k<TITLES.length-1?`اللقب التالي: «${TITLES[k+1][0]}» عند ${TITLES[k+1][1]} نجمة.`:'وصلت إلى أعلى لقب!'}</p><button class="b1" id="ovx">رائع!</button></div>`);$('ovx').onclick=close;const m=$('ovc').querySelector('svg');if(!RM){m.animate([{transform:'scale(0) rotate(-540deg)'},{transform:'scale(1.2) rotate(20deg)',offset:.7},{transform:'scale(1) rotate(0)'}],{duration:1100,easing:'ease-out'});[0,400,800].forEach(d=>setTimeout(()=>burst(innerWidth/2,innerHeight/2-80,30,260),d))}},1900)}
@@ -478,7 +482,7 @@ function stationsSvg(l,W){
    <polygon points="${star8(x,y,33)}" fill="${op?l.c:'var(--plaster)'}" stroke="${op?'#e5a433':'var(--line)'}" stroke-width="3"/>
    <circle cx="${x}" cy="${y}" r="17" fill="${op?'#fffaf0':'var(--card)'}"/>
    ${op?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="19" font-weight="800" fill="#22302d">${n}</text>`:`<use href="#lock" x="${x-10}" y="${y-10}" width="20" height="20" style="color:var(--mut)"/>`}
-   ${op?`<text x="${x}" y="${y+52}" text-anchor="middle" font-size="15" fill="#e5a433" letter-spacing="2">${'★'.repeat(sc)}<tspan fill="var(--line)">${'★'.repeat(max-sc)}</tspan></text>`:''}
+   ${op?`<text x="${x}" y="${y+52}" text-anchor="middle" font-size="15" fill="#e5a433" letter-spacing="2">${'★'.repeat(sc)}<tspan fill="var(--line)">${'★'.repeat(max-sc)}</tspan></text>`:''}${op&&mOf(n)?`<g><circle cx="${x+30}" cy="${y-26}" r="12" fill="#7a4fa3" stroke="#fff" stroke-width="2"/><text x="${x+30}" y="${y-21}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${mOf(n)}✦</text></g>`:''}
    ${lab.map((t,j)=>`<text x="${x}" y="${y+(op?72:58)+j*17}" text-anchor="middle" font-size="13.5" font-weight="600" fill="${op?'var(--ink)':'var(--mut)'}">${esc(t)}</text>`).join('')}
    ${n===cur?`<g class="hm"><g class="here"><use href="#bibo" x="${x+22}" y="${y-62}" width="34" height="36"/></g></g>`:''}
   </g></g>`}).join('');
@@ -491,13 +495,14 @@ function drawBoard(){const W=$('board').clientWidth;if(!W)return;lastW=W;
 new ResizeObserver(()=>{if(!$('home').classList.contains('hide')&&Math.abs($('board').clientWidth-lastW)>20)drawBoard()}).observe(document.body);
 
 function paintStatus(){if(!S.name)return;
- const rows=LIVE?BOARD.map(r=>[r[0],r[0]===S.name?Math.max(r[1],total()):r[1],r[0]===S.name]).sort((a,b)=>b[1]-a[1]):SAMPLE.concat([[S.name,total(),1]]).sort((a,b)=>b[1]-a[1]);
+ const rows=(LIVE?BOARD.map(r=>r[0]===S.name?[r[0],Math.max(r[1],total()),1,Math.max(r[2]||0,totalM())]:[r[0],r[1],0,r[2]||0]):SAMPLE.map(r=>[r[0],r[1],0,r[2]]).concat([[S.name,total(),1,totalM()]])).sort((a,b)=>b[1]-a[1]||b[3]-a[3]);
  const medal=i=>`<svg width="30" height="30" viewBox="0 0 60 60"><polygon points="${star8(30,30,28)}" fill="${['#e5a433','#a9b4b8','#c0532d'][i]||'var(--plaster)'}"/><text x="30" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="${i<3?'#fff':'var(--ink)'}">${i+1}</text></svg>`;
- $('lb').innerHTML=rows.map((r,i)=>`<li class="${r[2]?'me':''}"><span class="rk">${medal(i)}</span><span class="n">${esc(r[0])}<span class="tchip" style="background:${TITLES[titleOf(r[1])][2]}">${TITLES[titleOf(r[1])][0]}</span></span><span class="s">${r[1]} ★</span></li>`).join('');
+ $('lb').innerHTML=rows.map((r,i)=>`<li class="${r[2]?'me':''}"><span class="rk">${medal(i)}</span><span class="n">${esc(r[0])}<span class="tchip" style="background:${TITLES[titleOf(r[1])][2]}">${TITLES[titleOf(r[1])][0]}</span></span><span class="s">${r[1]} ★${r[3]?`<span class="mchip" title="علامات الحِرفي: جولات «صعب» بدون أي خطأ">${r[3]} ✦</span>`:''}</span></li>`).join('');
  const T=total(),k=titleOf(T),nx=TITLES[k+1],pc=nx?Math.round((T-TITLES[k][1])/(nx[1]-TITLES[k][1])*100):100;
  $('rank').innerHTML=`<div class="medal">${medalSvg(k,72)}<div><div class="note">لقبك الآن</div><h3>${TITLES[k][0]}</h3><div class="note">${TITLES[k][3]}</div></div></div>
   <div class="bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div>
   <div>${nx?`لديك <b>${T}</b> نجمة. باقي <b>${nx[1]-T}</b> لتصبح <b>«${nx[0]}»</b>.`:'وصلت إلى أعلى لقب!'}</div>
+  <p class="mrow"><span class="mchip big">${totalM()} ✦</span> <span><b>علامات الحِرفي</b>: تربحها عندما تفوز بجولة «صعب» بدون أي خطأ. عند تساوي النجوم في الترتيب، يتقدم من عنده علامات أكثر.</span></p>
   <p class="note" style="margin:8px 0 0">كل نجمة تربحها ترفعك في سُلّم الحِرفة. السُّلّم يكفي للسنة كلها (60 محطة):</p>
   <ol class="ladder">${TITLES.map((t,j)=>j).reverse().map(j=>`<li class="${j===k?'now':j>k?'off':''}">${medalSvg(j,34)}<div><b>${TITLES[j][0]}</b><small>${TITLES[j][3]}${TITLES[j][4]?' · '+TITLES[j][4]:''}</small></div><span class="need2">${TITLES[j][1]} ★</span></li>`).join('')}</ol>`;
  $('mymed').innerHTML=medalSvg(k,30);$('mytl').textContent=TITLES[k][0];$('mybar').style.width=pc+'%';
